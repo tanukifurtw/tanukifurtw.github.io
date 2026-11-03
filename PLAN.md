@@ -7,7 +7,7 @@ A personal landing page for tanukifurtw: an introduction, social links and small
 
 ## Revised direction (2026-11-04)
 
-This direction supersedes the sake-led defaults described in the implementation snapshot below. The existing implementation has not yet been changed to match it.
+This direction supersedes the sake-led defaults described in the implementation snapshot below. It is implemented on branch `release/0.2.0` (see "Milestone 0.2.0 status"); version 0.1.0 is on `release/0.1.0`.
 
 - **Personal homepage:** avatar/name, short introduction, social links and a compact set of interest/page cards. No featured or latest sake feed by default. Sake appears as one small card or navigation link.
 - **Editable subpages:** add a general Pages collection with title, stable slug, summary, optional cover, draft status and ordered content blocks. Generate a real URL for each published page, such as `/pages/travel/`. Keep `/sake/` as its existing specialized collection.
@@ -16,14 +16,101 @@ This direction supersedes the sake-led defaults described in the implementation 
 - **Motion:** propose a short entrance sequence, subtle card hover/focus feedback and smooth page transitions. Provide site-wide Off / Subtle / Playful presets; default to Subtle. Honor reduced-motion preferences and keep content visible when JavaScript or transition support is absent. Avoid scroll hijacking, mandatory loading intros and autoplay sound.
 - **Owner controls:** page creation, card order, section order, visibility and motion preset belong in the CMS. These are proposed features, not current capabilities.
 
+### Design review and proposed visual direction (2026-11-04)
+
+Review scope: inspected the current components, styles and default content. This is a source-based design review, not a fresh rendered desktop/phone verification.
+
+**Findings in the current implementation:**
+
+- The site title, profile tagline, bio prompt and two homepage bottle sections still frame the whole site as a sake journal.
+- The centered avatar, uniform stacked sections and repeated bottle grids give the homepage a journal structure. There is no general interest-card component to introduce other parts of the owner's life.
+- The warm neutral palette and restrained accent can carry over. Changing colors alone will not establish a personal identity; the owner's actual avatar, imagery and writing matter more than placeholder assets.
+- The header hard-codes Home and Sake. Its brand cannot wrap, while navigation cannot shrink; test long titles and additional links on small screens before adding pages.
+- About/text blocks have a fixed 760 px maximum instead of honoring a narrower site container. Image-and-text blocks retain two columns when no image is supplied, leaving the text in half the available desktop width.
+- Gallery images have empty alt text with no per-image description field. Add caption/alt controls for meaningful personal photos.
+- Reduced-motion CSS currently disables transitions but not keyframe animations or their pseudo-elements. Extend it when entrance and page animations are added.
+
+**Proposed visual direction: a small, expressive personal homepage.**
+
+| Element | Design requirement |
+|---|---|
+| Identity | Lead with Tanuki's name and real avatar, a short personal introduction and labeled social links. Keep the introduction compact enough for visitors to discover the page cards without a large empty hero. |
+| Composition | An orderly, varied card grid on desktop: a larger introduction card and smaller interest/page cards. Mobile uses a single column in the same reading order. Avoid masonry reordering or fixed card heights that clip longer text. |
+| Sake | One modest card or navigation item opening `/sake/`. No bottle feed or sake-led branding on the default landing page. |
+| Color | Retain a warm neutral default with one accent and subtle surface contrast. Existing themes remain options; the owner can choose a different mood without changing the structure. |
+| Typography | Strong name/title hierarchy, readable body copy and short summaries. Check Traditional Chinese typography and wrapping with actual owner content before handoff. |
+| Card content | Optional image, title, short description and clear navigation cue. Missing images use a deliberate text-only layout. Long titles wrap. Do not invent interests or social accounts as published content. |
+| Expansion | Short content uses clearly labeled disclosure buttons; page cards use real links. Do not make a whole card a disclosure if it also contains competing links or buttons. |
+| Subpages | Consistent title area, comfortable reading width and a clear home/back link. Keep the same visual language on the sake archive and entry pages. |
+| Motion | Subtle entrance stagger and small hover/focus feedback; approximately 160–240 ms for controls and 240–350 ms for page transitions. A shared card-to-page transition is an enhancement, with ordinary navigation as fallback. No essential information depends on hover or motion. |
+| Editing | Offer a few curated card/layout presets. Reordering, replacing images and adding pages must preserve spacing and typography without pixel-level editing. |
+
+**Design acceptance checks:**
+
+- [ ] Inspect the homepage and general subpage at 360, 768 and 1440 px, including long Chinese titles, missing images, one card and many cards.
+- [x] Ensure primary touch controls have at least 44 by 44 px targets and no horizontal overflow. (Checked at 360 px.)
+- [ ] Verify keyboard focus, disclosure state, browser Back and normal direct navigation.
+- [ ] Verify reduced motion disables entrance and shared-element animation, including pseudo-elements; content stays visible without JavaScript.
+- [ ] Check preset contrast and recheck custom colors against actual card, link and focus states.
+- [ ] Confirm the owner can identify what opens a new page versus what expands inline.
+
 ### Next implementation milestone
 
-- [ ] Replace sake-led site title, description and default homepage sections with personal profile defaults.
-- [ ] Add the Pages collection, matching CMS fields, shared section rendering and generated routes.
-- [ ] Add editable page cards and navigation; omit drafts from links, routes and sitemap.
-- [ ] Add accessible accordion blocks and motion presets.
-- [ ] Implement progressive page transitions and verify direct links, Back, focus and reduced motion.
+- [x] Replace sake-led site title, description and default homepage sections with personal profile defaults.
+- [x] Add the Pages collection, matching CMS fields, shared section rendering and generated routes.
+- [x] Add editable page cards and navigation; omit drafts from links, routes and sitemap.
+- [x] Add accessible accordion blocks and motion presets.
+- [x] Implement progressive page transitions and verify direct links, Back, focus and reduced motion. (The reduced-motion device setting is covered by CSS but was not emulated in a browser.)
 - [ ] Have the owner create a new interest page, add it to the homepage, reorder its blocks and publish it from a phone.
+
+### Milestone 0.2.0 status (2026-11-04)
+
+Built on `release/0.2.0`. `astro check` reports no errors and a production build passes. Nothing is pushed, and nothing has been tried in the hosted Pages CMS.
+
+**What the owner can now do in Pages CMS:**
+
+- **Pages** (`src/content/pages/<filename>.md`, published at `/pages/<filename>/`): title, summary, cover photo, draft, and the same section blocks as the homepage. The filename is set only on creation, so renaming a page never changes its address.
+- **Cards section** with three layouts (grid, feature with a large first card, list). Each card links to a page (picked from a list), the sake area, or any web address. Card title, summary and image fall back to the page's own. Cards for draft or deleted pages, and links without an address, are skipped.
+- **Top menu** in Site settings, built from the same link types. An empty menu shows Home and Sake.
+- **Accordion section**: native `<details>`/`<summary>`, keyboard operable, with 52 px rows.
+- **Gallery photos** now have a description (alt text) and an optional caption.
+- **Intro card hero layout**: name, tagline, bio and social links in one compact card. This is the new default.
+- **Site language** (en, zh-Hant, ja): sets `lang`, font stacks (Traditional Chinese uses PingFang TC, Microsoft JhengHei or Noto Sans TC; serif and mincho load Noto Serif TC), CJK line height, and translated interface labels. Owner-written content is never translated.
+- **Animation** (off, subtle, playful; default subtle).
+
+**Motion implementation:**
+
+- Page transitions use native cross-document view transitions (`@view-transition`), only when Animation isn't off and the visitor hasn't asked for reduced motion. Unsupported browsers navigate normally.
+- A card's image carries a shared `view-transition-name` only while that card is hovered or keyboard-focused, so names never collide.
+- Sections rise in with a short stagger. Controls take 200 ms (subtle) or 240 ms (playful); page transitions 280 or 350 ms. Content stays visible if animations never run, and nothing depends on JavaScript.
+- Reduced motion or Animation off removes every transition and animation, including `::view-transition-*` pseudo-elements.
+
+**Design review fixes:**
+
+- The header brand and menu wrap, and the header stops being sticky below 600 px.
+- All touch targets are at least 44 px.
+- Narrow sections respect the narrow page width.
+- Image and text without an image renders as a single text column.
+- Cards without an image use a text-only style with an accent rule.
+- Long titles wrap (`overflow-wrap: anywhere`).
+- Placeholder social accounts were removed. The example page is labelled as an example.
+
+**Verified locally with temporary content, since removed:**
+
+- Draft page: no route and no sitemap entry, and skipped by both cards and the menu.
+- Cards pointing to deleted pages and links without an address are skipped.
+- A long Traditional Chinese title wraps at 360 px with no horizontal overflow, and no tap target is under 44 px.
+- The accordion opens with Enter and keeps focus.
+- Following a card by keyboard triggers a view transition with the shared image name, and Back returns home.
+- With Animation off there is no view-transition rule, no entrance animation, card transitions take 0 s, and content stays at full opacity.
+
+**Still open:**
+
+- Owner trial in the hosted CMS, including whether the reference field stores `{path}` as expected (`resolveLink` also accepts a bare filename) and how block reordering works on a phone.
+- Reduced-motion emulation in a real browser.
+- Screen-reader pass.
+- 768 and 1440 px review with real content.
+- Confirm with the owner that the Traditional Chinese labels read naturally.
 
 The existing status and checkmarks below describe the earlier implementation only. Completion of that work does not mean this revised milestone is complete.
 

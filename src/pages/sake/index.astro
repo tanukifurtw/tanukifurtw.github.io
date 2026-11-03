@@ -2,11 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SakeCard from '../../components/SakeCard.astro';
 import { getSake, getSite } from '../../lib/content';
+import { countLabel, getUi } from '../../lib/i18n';
 
-const [site, sake] = await Promise.all([getSite(), getSake()]);
+const [site, sake, ui] = await Promise.all([getSite(), getSake(), getUi()]);
 const { sakeTitle = 'Sake', sakeIntro, sakeView } = site.data;
 const types = [...new Set(sake.map((s) => s.data.type).filter(Boolean))].sort();
-const plural = (n: number) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`;
 ---
 
 <BaseLayout title={sakeTitle} description={sakeIntro}>
@@ -16,19 +16,19 @@ const plural = (n: number) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`;
 
     {
       sake.length === 0 ? (
-        <p class="empty">No sake yet. The first bottle is on its way.</p>
+        <p class="empty">{ui.noSake}</p>
       ) : (
         <>
           <form class="filters" role="search" onsubmit="return false">
             <label class="search">
-              <span class="sr-only">Search</span>
-              <input id="q" type="search" placeholder="Search name or brewery" autocomplete="off" />
+              <span class="sr-only">{ui.searchLabel}</span>
+              <input id="q" type="search" placeholder={ui.search} autocomplete="off" />
             </label>
             {types.length > 1 && (
               <label>
-                <span class="sr-only">Type</span>
+                <span class="sr-only">{ui.typeLabel}</span>
                 <select id="type">
-                  <option value="">All types</option>
+                  <option value="">{ui.allTypes}</option>
                   {types.map((t) => (
                     <option value={t}>{t}</option>
                   ))}
@@ -36,15 +36,21 @@ const plural = (n: number) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`;
               </label>
             )}
             <label>
-              <span class="sr-only">Sort</span>
+              <span class="sr-only">{ui.sortLabel}</span>
               <select id="sort">
-                <option value="date">Newest first</option>
-                <option value="rating">Highest rated</option>
-                <option value="name">Name A–Z</option>
+                <option value="date">{ui.newest}</option>
+                <option value="rating">{ui.highest}</option>
+                <option value="name">{ui.nameAz}</option>
               </select>
             </label>
-            <p class="muted count" id="count" aria-live="polite">
-              {plural(sake.length)}
+            <p
+              class="muted count"
+              id="count"
+              aria-live="polite"
+              data-one={countLabel(ui, 1).replace('1', '{n}')}
+              data-many={countLabel(ui, 2).replace('2', '{n}')}
+            >
+              {countLabel(ui, sake.length)}
             </p>
           </form>
 
@@ -54,7 +60,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`;
             ))}
           </div>
           <p class="empty" id="none" hidden>
-            Nothing matches that search.
+            {ui.noMatch}
           </p>
         </>
       )
@@ -68,7 +74,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`;
   const sort = document.querySelector<HTMLSelectElement>('#sort');
   const list = document.querySelector<HTMLElement>('#list');
   const cards = [...document.querySelectorAll<HTMLElement>('#list > article')];
-  const count = document.querySelector('#count');
+  const count = document.querySelector<HTMLElement>('#count');
   const none = document.querySelector<HTMLElement>('#none');
 
   // Cards are rendered newest first; data-order keeps that as the "date" order.
@@ -89,7 +95,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`;
       if (match) shown++;
     }
     list?.append(...[...cards].sort(sorters[sort?.value ?? 'date']));
-    if (count) count.textContent = `${shown} ${shown === 1 ? 'bottle' : 'bottles'}`;
+    if (count) count.textContent = (shown === 1 ? count.dataset.one : count.dataset.many)!.replace('{n}', String(shown));
     if (none) none.hidden = shown > 0;
   }
 

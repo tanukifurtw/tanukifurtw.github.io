@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getUi } from '../lib/i18n';
+
+const ui = await getUi();
 ---
 
-<BaseLayout title="Not found">
+<BaseLayout title={ui.notFoundTitle}>
   <section class="section container center">
-    <h1>This bottle is empty</h1>
-    <p class="muted">The page you were looking for doesn't exist, or the entry was moved back to draft.</p>
-    <p><a class="btn btn-primary" href="/">Back home</a></p>
+    <h1>{ui.notFoundTitle}</h1>
+    <p class="muted">{ui.notFoundBody}</p>
+    <p><a class="btn btn-primary" href="/">{ui.backHome}</a></p>
   </section>
 </BaseLayout>
 

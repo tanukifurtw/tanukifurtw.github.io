@@ -1,5 +1,5 @@
 ---
-import { sakeUrl, type PublishedSake } from '../lib/content';
+import { sakeUrl, transitionName, type PublishedSake } from '../lib/content';
 import { Image } from 'astro:assets';
 import Rating from './Rating.astro';
 
@@ -21,6 +21,7 @@ const { name, brewery, type, image, rating, intro } = entry.data;
   data-type={type ?? ''}
   data-rating={rating}
   data-order={order}
+  style={`--vt:${transitionName('sake', entry.id)}`}
 >
   <a class="photo" href={sakeUrl(entry)} tabindex="-1" aria-hidden="true">
     <Image src={image} alt="" width={view === 'list' ? 240 : 480} />
@@ -43,16 +44,22 @@ const { name, brewery, type, image, rating, intro } = entry.data;
     display: flex;
     flex-direction: column;
     position: relative;
-    transition: border-color 0.15s, transform 0.15s;
+    transition:
+      border-color var(--dur-control),
+      transform var(--dur-control);
   }
   .card:hover {
     border-color: var(--accent);
-    transform: translateY(-2px);
+    transform: translateY(var(--lift));
   }
   .photo {
     display: block;
     aspect-ratio: 3 / 4;
     background: var(--accent-soft);
+  }
+  /* Only the card being opened gets the shared name, so the photo morphs into the detail page. */
+  .card:is(:hover, :focus-within) .photo :global(img) {
+    view-transition-name: var(--vt);
   }
   .photo :global(img) {
     width: 100%;

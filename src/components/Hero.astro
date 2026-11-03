@@ -1,18 +1,21 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import SocialLinks from './SocialLinks.astro';
 
 interface Props {
   profile: CollectionEntry<'profile'>;
-  layout: 'centered' | 'split' | 'banner' | 'minimal';
+  layout: 'centered' | 'split' | 'banner' | 'minimal' | 'card';
   showSocials: boolean;
 }
 
 const { profile, layout, showSocials } = Astro.props;
 const { name, tagline, avatar, cover, socials } = profile.data;
 const showAvatar = avatar && layout !== 'minimal';
-const align = layout === 'split' || layout === 'minimal' ? 'left' : 'center';
+const align = layout === 'centered' || layout === 'banner' ? 'center' : 'left';
+// The card layout is a compact introduction that includes the bio, so visitors reach the page cards quickly.
+const { Content: Bio } = await render(profile);
 ---
 
 <section class:list={['hero', layout]}>
@@ -28,6 +31,13 @@ const align = layout === 'split' || layout === 'minimal' ? 'left' : 'center';
     <div class="text">
       <h1>{name}</h1>
       {tagline && <p class="tagline">{tagline}</p>}
+      {
+        layout === 'card' && (
+          <div class="prose bio">
+            <Bio />
+          </div>
+        )
+      }
       {showSocials && <SocialLinks links={socials} align={align} />}
     </div>
   </div>
@@ -54,6 +64,9 @@ const align = layout === 'split' || layout === 'minimal' ? 'left' : 'center';
   }
   :global([data-corners='square']) .avatar {
     border-radius: 0;
+  }
+  h1 {
+    overflow-wrap: anywhere;
   }
   .tagline {
     font-size: 1.2rem;
@@ -100,5 +113,38 @@ const align = layout === 'split' || layout === 'minimal' ? 'left' : 'center';
   }
   .banner .inner:not(:has(.avatar)) {
     padding-top: calc(var(--space) / 2);
+  }
+
+  .card {
+    padding-bottom: 0;
+  }
+  .card .inner {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: clamp(20px, 4vw, 40px);
+    padding: clamp(20px, 4vw, 40px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-width: var(--max);
+    width: calc(100% - 2 * var(--gutter));
+  }
+  .card .avatar {
+    width: clamp(96px, 16vw, 140px);
+  }
+  .card h1 {
+    font-size: clamp(1.9rem, 4.5vw, 2.6rem);
+  }
+  .card .tagline {
+    margin-bottom: 12px;
+  }
+  .bio {
+    margin-bottom: 20px;
+  }
+  @media (max-width: 600px) {
+    .card .inner {
+      flex-direction: column;
+    }
   }
 </style>

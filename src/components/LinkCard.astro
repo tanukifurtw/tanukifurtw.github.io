@@ -1,0 +1,144 @@
+---
+import { Image } from 'astro:assets';
+import type { ResolvedLink } from '../lib/content';
+import { getUi } from '../lib/i18n';
+
+interface Props {
+  link: ResolvedLink;
+  variant?: 'grid' | 'feature' | 'list';
+}
+
+const { link, variant = 'grid' } = Astro.props;
+const { href, title, summary, image, external, transition } = link;
+const ui = await getUi();
+const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
+---
+
+<article
+  class:list={['link-card', variant, !image && 'text-only']}
+  style={transition ? `--vt:${transition}` : undefined}
+>
+  {
+    image && (
+      <div class="media">
+        <Image src={image} alt="" width={imageWidth} />
+      </div>
+    )
+  }
+  <div class="body">
+    <h3>
+      <a href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+        {title}
+        {external && <span class="sr-only"> {ui.newTab}</span>}
+      </a>
+    </h3>
+    {summary && <p>{summary}</p>}
+    <span class="cue" aria-hidden="true">{external ? ui.visit : ui.open}</span>
+  </div>
+</article>
+
+<style>
+  .link-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition:
+      border-color var(--dur-control) ease,
+      transform var(--dur-control) ease,
+      box-shadow var(--dur-control) ease;
+  }
+  .link-card:hover,
+  .link-card:has(a:focus-visible) {
+    border-color: var(--accent);
+    transform: translateY(var(--lift));
+    box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--text) 60%, transparent);
+  }
+  .link-card:has(a:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .link-card a:focus-visible {
+    outline: none;
+  }
+  .media {
+    aspect-ratio: 16 / 10;
+    background: var(--accent-soft);
+    overflow: hidden;
+  }
+  .media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform calc(var(--dur-control) * 1.5) ease;
+  }
+  .link-card:is(:hover, :focus-within) .media :global(img) {
+    transform: scale(var(--zoom));
+    /* Only the card being opened gets the shared name, so the transition can't collide with other cards. */
+    view-transition-name: var(--vt, none);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px 18px;
+    flex: 1;
+  }
+  h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* The whole card is one link target. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .cue {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Without an image the card stays a deliberate text card, with an accent rule instead of an empty frame. */
+  .text-only {
+    border-top: 4px solid var(--accent);
+  }
+  .text-only .body {
+    padding-top: 20px;
+  }
+
+  .feature .media {
+    aspect-ratio: 16 / 9;
+  }
+  .feature h3 {
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  }
+
+  .list {
+    flex-direction: row;
+  }
+  .list .media {
+    width: clamp(88px, 22vw, 150px);
+    aspect-ratio: 1;
+    flex-shrink: 0;
+  }
+  .list.text-only {
+    border-top-width: 1px;
+    border-left: 4px solid var(--accent);
+  }
+</style>

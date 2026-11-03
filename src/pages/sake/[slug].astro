@@ -4,7 +4,8 @@ import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Rating from '../../components/Rating.astro';
-import { formatDate, getSake } from '../../lib/content';
+import { formatDate, getSake, transitionName } from '../../lib/content';
+import { getUi } from '../../lib/i18n';
 
 // Only published entries get a page, so a sake switched to draft loses its URL on the next deploy.
 export const getStaticPaths = (async () => {
@@ -15,11 +16,12 @@ export const getStaticPaths = (async () => {
 const { entry } = Astro.props;
 const { name, brewery, type, image, gallery, rating, date, intro } = entry.data;
 const { Content } = await render(entry);
+const ui = await getUi();
 
 const details = [
-  ['Brewery', brewery],
-  ['Type', type],
-  ['Tasted', date && formatDate(date)],
+  [ui.brewery, brewery],
+  [ui.type, type],
+  [ui.tasted, date && formatDate(date, ui.locale)],
 ].filter((d): d is [string, string] => Boolean(d[1]));
 
 // Gallery thumbnails open a large resized copy, never the original upload.
@@ -28,11 +30,18 @@ const photos = await Promise.all(
 );
 ---
 
-<BaseLayout title={name} description={intro ?? `${name}${brewery ? ` by ${brewery}` : ''}`} image={image}>
+<BaseLayout title={name} description={intro ?? `${name}${brewery ? `${ui.by}${brewery}` : ''}`} image={image}>
   <article class="section container">
-    <a class="back" href="/sake/">← All sake</a>
+    <a class="back" href="/sake/">{ui.allSake}</a>
     <div class="top">
-      <Image class="main" src={image} alt={name} width={720} priority />
+      <Image
+        class="main"
+        src={image}
+        alt={name}
+        width={720}
+        priority
+        style={`view-transition-name:${transitionName('sake', entry.id)}`}
+      />
       <div>
         {type && <p class="type">{type}</p>}
         <h1>{name}</h1>
@@ -60,11 +69,11 @@ const photos = await Promise.all(
     {
       photos.length > 0 && (
         <section class="more">
-          <h2>More photos</h2>
+          <h2>{ui.morePhotos}</h2>
           <div class="gallery">
             {photos.map(({ img, full }, i) => (
               <a href={full}>
-                <Image src={img} alt={`${name}, photo ${i + 2}`} width={600} />
+                <Image src={img} alt={`${name}, ${ui.photo} ${i + 2}`} width={600} />
               </a>
             ))}
           </div>

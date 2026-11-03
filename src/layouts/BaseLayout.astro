@@ -3,7 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getSite } from '../lib/content';
+import { getPages, getSite, resolveLink, type ResolvedLink } from '../lib/content';
 import '../styles/global.css';
 
 interface Props {
@@ -13,29 +13,58 @@ interface Props {
 }
 
 const site = await getSite();
-const { theme } = site.data;
+const { theme, language } = site.data;
 const pageTitle = Astro.props.title ? `${Astro.props.title} · ${site.data.title}` : site.data.title;
 const description = Astro.props.description ?? site.data.description ?? '';
 
-const googleFonts: Record<string, string> = {
-  serif: 'Noto+Serif+JP:wght@400;700',
-  rounded: 'Zen+Maru+Gothic:wght@400;700',
-  mincho: 'Shippori+Mincho:wght@400;700',
+// Fonts per site language, so Traditional Chinese and Japanese text get native glyph shapes.
+// "sans" uses the visitor's system fonts and loads nothing; the others load one Google font.
+const sansStacks = {
+  en: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+  'zh-Hant': "system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif",
+  ja: "system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif",
 };
-const fontFamily = googleFonts[theme.font];
+type WebFont = { load: string; family: string };
+const webFonts: Record<typeof language, Partial<Record<typeof theme.font, WebFont>>> = {
+  en: {
+    serif: { load: 'Noto+Serif:wght@400;700', family: "'Noto Serif', Georgia, serif" },
+    rounded: { load: 'Zen+Maru+Gothic:wght@400;700', family: "'Zen Maru Gothic'" },
+    mincho: { load: 'Shippori+Mincho:wght@400;700', family: "'Shippori Mincho', serif" },
+  },
+  'zh-Hant': {
+    serif: { load: 'Noto+Serif+TC:wght@400;700', family: "'Noto Serif TC', serif" },
+    rounded: { load: 'Noto+Sans+TC:wght@400;700', family: "'Noto Sans TC'" },
+    mincho: { load: 'Noto+Serif+TC:wght@400;700', family: "'Noto Serif TC', serif" },
+  },
+  ja: {
+    serif: { load: 'Noto+Serif+JP:wght@400;700', family: "'Noto Serif JP', serif" },
+    rounded: { load: 'Zen+Maru+Gothic:wght@400;700', family: "'Zen Maru Gothic'" },
+    mincho: { load: 'Shippori+Mincho:wght@400;700', family: "'Shippori Mincho', 'Hiragino Mincho ProN', serif" },
+  },
+};
+const sans = sansStacks[language];
+const webFont = webFonts[language][theme.font];
+const fontStack = webFont ? `${webFont.family}, ${sans}` : sans;
 
-const customColors =
-  theme.preset === 'custom'
-    ? Object.entries({
-        '--bg': theme.background,
-        '--surface': theme.surface,
-        '--text': theme.text,
-        '--accent': theme.accent,
-      })
-        .filter(([, v]) => v)
-        .map(([k, v]) => `${k}:${v}`)
-        .join(';')
-    : undefined;
+const rootStyle = Object.entries({
+  '--font': fontStack,
+  ...(theme.preset === 'custom'
+    ? { '--bg': theme.background, '--surface': theme.surface, '--text': theme.text, '--accent': theme.accent }
+    : {}),
+})
+  .filter(([, v]) => v)
+  .map(([k, v]) => `${k}:${v}`)
+  .join(';');
+
+// Top menu: the owner's list, or just Sake when it is empty. Drafts and deleted pages drop out.
+const pages = await getPages();
+const menuItems = site.data.nav.length > 0 ? site.data.nav : [{ kind: 'sake' as const }];
+const menu = menuItems
+  .map((item) => resolveLink(item, pages, site.data.sakeTitle))
+  .filter((l): l is ResolvedLink => !!l);
+
+// Cross-document page transitions. Browsers without support, and visitors who prefer less motion, navigate normally.
+const transitionCss = '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
 
 const ogImage = Astro.props.image
   ? new URL((await getImage({ src: Astro.props.image, width: 1200, format: 'jpg' })).src, Astro.site).href
@@ -45,12 +74,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 <!doctype html>
 <html
-  lang="en"
+  lang={language}
   data-theme={theme.preset === 'custom' ? 'washi' : theme.preset}
   data-font={theme.font}
   data-corners={theme.corners}
   data-width={theme.width}
-  style={customColors}
+  data-motion={theme.motion}
+  style={rootStyle}
 >
   <head>
     <meta charset="utf-8" />
@@ -65,18 +95,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {theme.motion !== 'off' && <style is:inline set:html={transitionCss} />}
     {
-      fontFamily && (
+      webFont && (
         <>
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-          <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${fontFamily}&display=swap`} />
+          <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${webFont.load}&display=swap`} />
         </>
       )
     }
   </head>
   <body>
-    <Header title={site.data.title} />
+    <Header title={site.data.title} links={menu} />
     <main>
       <slot />
     </main>

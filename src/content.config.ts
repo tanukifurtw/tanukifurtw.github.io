@@ -1,6 +1,6 @@
 // Content schema. Keep in sync with .pages.yml — every field the CMS can write must be accepted here,
 // otherwise the build fails and the owner's change silently never goes live.
-import { defineCollection } from 'astro:content';
+import { defineCollection, type ImageFunction } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -72,6 +72,90 @@ const profile = defineCollection({
 
 const align = opt(z.enum(['left', 'center']));
 
+// A link to one of the owner's pages (stored by the CMS as its file path), the sake area, or any URL.
+const linkKind = z.preprocess(blank, z.enum(['page', 'sake', 'link']).default('page'));
+
+const navItem = z.object({
+  kind: linkKind,
+  page: opt(z.string()),
+  label: opt(z.string()),
+  url: opt(z.string()),
+});
+
+/** Section blocks shared by the homepage and every page. Keep in sync with the `sections` component in .pages.yml. */
+const sections = (image: ImageFunction) =>
+  optList(
+    z.discriminatedUnion('type', [
+      z.object({ type: z.literal('about'), hidden: flag, heading: opt(z.string()) }),
+      z.object({
+        type: z.literal('cards'),
+        hidden: flag,
+        heading: opt(z.string()),
+        // grid: equal cards. feature: first card large. list: compact rows.
+        layout: z.preprocess(blank, z.enum(['grid', 'feature', 'list']).default('grid')),
+        items: optList(
+          z.object({
+            kind: linkKind,
+            page: opt(z.string()),
+            title: opt(z.string()),
+            summary: opt(z.string()),
+            url: opt(z.string()),
+            image: opt(image()),
+          }),
+        ),
+      }),
+      z.object({
+        type: z.literal('featured'),
+        hidden: flag,
+        heading: opt(z.string()),
+        limit: opt(z.coerce.number().int().min(1)),
+      }),
+      z.object({
+        type: z.literal('latest'),
+        hidden: flag,
+        heading: opt(z.string()),
+        limit: opt(z.coerce.number().int().min(1)),
+      }),
+      z.object({
+        type: z.literal('text'),
+        hidden: flag,
+        heading: opt(z.string()),
+        body: opt(z.string()),
+        align,
+      }),
+      z.object({
+        type: z.literal('imageText'),
+        hidden: flag,
+        heading: opt(z.string()),
+        image: opt(image()),
+        body: opt(z.string()),
+        imageSide: opt(z.enum(['left', 'right'])),
+      }),
+      z.object({
+        type: z.literal('accordion'),
+        hidden: flag,
+        heading: opt(z.string()),
+        items: optList(z.object({ title: z.string(), body: opt(z.string()) })),
+      }),
+      z.object({
+        type: z.literal('gallery'),
+        hidden: flag,
+        heading: opt(z.string()),
+        photos: optList(z.object({ image: image(), alt: opt(z.string()), caption: opt(z.string()) })),
+        // Galleries saved before photos had descriptions.
+        images: optList(image()),
+      }),
+      z.object({
+        type: z.literal('quote'),
+        hidden: flag,
+        text: opt(z.string()),
+        author: opt(z.string()),
+      }),
+      z.object({ type: z.literal('links'), hidden: flag, heading: opt(z.string()) }),
+      z.object({ type: z.literal('divider'), hidden: flag, size: opt(z.enum(['small', 'large'])) }),
+    ]),
+  );
+
 const home = defineCollection({
   loader: glob({ pattern: 'home.md', base: './src/content/settings' }),
   schema: ({ image }) =>
@@ -79,56 +163,24 @@ const home = defineCollection({
       hero: z.preprocess(
         (v) => v ?? {},
         z.object({
-          layout: z.preprocess(blank, z.enum(['centered', 'split', 'banner', 'minimal']).default('centered')),
+          layout: z.preprocess(blank, z.enum(['centered', 'split', 'banner', 'minimal', 'card']).default('centered')),
           showSocials: z.preprocess(blank, z.boolean().default(true)),
         }),
       ),
-      sections: optList(
-        z.discriminatedUnion('type', [
-          z.object({ type: z.literal('about'), hidden: flag, heading: opt(z.string()) }),
-          z.object({
-            type: z.literal('featured'),
-            hidden: flag,
-            heading: opt(z.string()),
-            limit: opt(z.coerce.number().int().min(1)),
-          }),
-          z.object({
-            type: z.literal('latest'),
-            hidden: flag,
-            heading: opt(z.string()),
-            limit: opt(z.coerce.number().int().min(1)),
-          }),
-          z.object({
-            type: z.literal('text'),
-            hidden: flag,
-            heading: opt(z.string()),
-            body: opt(z.string()),
-            align,
-          }),
-          z.object({
-            type: z.literal('imageText'),
-            hidden: flag,
-            heading: opt(z.string()),
-            image: opt(image()),
-            body: opt(z.string()),
-            imageSide: opt(z.enum(['left', 'right'])),
-          }),
-          z.object({
-            type: z.literal('gallery'),
-            hidden: flag,
-            heading: opt(z.string()),
-            images: optList(image()),
-          }),
-          z.object({
-            type: z.literal('quote'),
-            hidden: flag,
-            text: opt(z.string()),
-            author: opt(z.string()),
-          }),
-          z.object({ type: z.literal('links'), hidden: flag, heading: opt(z.string()) }),
-          z.object({ type: z.literal('divider'), hidden: flag, size: opt(z.enum(['small', 'large'])) }),
-        ]),
-      ),
+      sections: sections(image),
+    }),
+});
+
+// Owner-created pages. The filename is the URL (/pages/<filename>/) and is only editable on creation.
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: opt(z.string()),
+      cover: opt(image()),
+      draft: flag,
+      sections: sections(image),
     }),
 });
 
@@ -137,6 +189,9 @@ const site = defineCollection({
   schema: z.object({
     title: z.string(),
     description: opt(z.string()),
+    // Sets the page language, which picks fonts and line breaking that suit it.
+    language: z.preprocess(blank, z.enum(['en', 'zh-Hant', 'ja']).default('en')),
+    nav: optList(navItem),
     sakeTitle: opt(z.string()),
     sakeIntro: opt(z.string()),
     theme: z.preprocess(
@@ -150,10 +205,15 @@ const site = defineCollection({
         font: z.preprocess(blank, z.enum(['sans', 'serif', 'rounded', 'mincho']).default('sans')),
         corners: z.preprocess(blank, z.enum(['rounded', 'square', 'pill']).default('rounded')),
         width: z.preprocess(blank, z.enum(['narrow', 'normal', 'wide']).default('normal')),
+        // YAML 1.1 readers turn an unquoted `off` into false.
+        motion: z.preprocess(
+          (v) => (v === false ? 'off' : blank(v)),
+          z.enum(['off', 'subtle', 'playful']).default('subtle'),
+        ),
       }),
     ),
     sakeView: z.preprocess(blank, z.enum(['grid', 'list']).default('grid')),
   }),
 });
 
-export const collections = { sake, profile, home, site };
+export const collections = { sake, profile, home, pages, site };

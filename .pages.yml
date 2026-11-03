@@ -14,7 +14,239 @@ components:
     label: Hide this section
     description: Keeps the section here but leaves it off the site until you untick this.
 
+  # One link: to one of your pages, to the sake area, or to any web address.
+  linkKind:
+    type: select
+    label: Links to
+    description: "page: one of your pages. sake: your sake journal. link: any web address."
+    options:
+      values: [page, sake, link]
+  pagePicker:
+    type: reference
+    label: Page
+    description: Used when "Links to" is page.
+    options:
+      collection: pages
+      value: "{path}"
+      label: "{title}"
+      search: title
+
+  # Section blocks shared by the homepage and every page (the `sections` schema in content.config.ts).
+  sections:
+    type: block
+    label: Sections
+    description: Add, remove and reorder sections. Hide a section to keep it without showing it.
+    blockKey: type
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{type}: {heading}"
+    blocks:
+      - name: about
+        label: About me (shows your bio)
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+      - name: cards
+        label: Cards (links to your pages)
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+          - name: layout
+            label: Card layout
+            description: "grid: equal cards. feature: the first card is large. list: compact rows."
+            type: select
+            options:
+              values: [grid, feature, list]
+          - name: items
+            label: Cards
+            description: Reorder cards to change their order on the site. Cards for draft or deleted pages are skipped.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{kind} {title}"
+            fields:
+              - { name: kind, component: linkKind }
+              - { name: page, component: pagePicker }
+              - { name: title, label: Title, type: string, description: "Leave blank to use the page's own title." }
+              - { name: summary, label: Short description, type: text, description: "Leave blank to use the page's own summary." }
+              - { name: url, label: Web address, type: string, description: Used when "Links to" is link. }
+              - { name: image, label: Image, type: image, description: "Leave blank to use the page's cover photo." }
+      - name: text
+        label: Text
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+          - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+          - { name: align, label: Alignment, type: select, options: { values: [left, center] } }
+      - name: imageText
+        label: Image and text
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+          - { name: image, label: Image, type: image }
+          - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+          - { name: imageSide, label: Image side, type: select, options: { values: [left, right] } }
+      - name: accordion
+        label: Accordion (expandable questions or notes)
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+          - name: items
+            label: Items
+            description: Each item shows its title and opens to reveal the text. For longer content, make a separate page and link to it with a card.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{title}"
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+      - name: gallery
+        label: Photo gallery
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+          - name: photos
+            label: Photos
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{alt}"
+            fields:
+              - { name: image, label: Photo, type: image, required: true }
+              - { name: alt, label: Description, type: string, description: "What the photo shows, for people using screen readers." }
+              - { name: caption, label: Caption, type: string, description: Optional text shown under the photo. }
+      - name: quote
+        label: Quote
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: text, label: Quote, type: text }
+          - { name: author, label: Who said it, type: string }
+      - name: links
+        label: Social links
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+      - name: featured
+        label: Featured sake
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+          - { name: limit, label: How many to show, type: number, options: { min: 1 } }
+      - name: latest
+        label: Latest sake
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: heading, label: Heading, type: string }
+          - { name: limit, label: How many to show, type: number, options: { min: 1 } }
+      - name: divider
+        label: Divider
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: size, label: Spacing, type: select, options: { values: [small, large] } }
+
 content:
+  - name: home
+    label: Homepage
+    type: file
+    path: src/content/settings/home.md
+    format: yaml-frontmatter
+    fields:
+      - name: hero
+        label: Top of page
+        type: object
+        fields:
+          - name: layout
+            label: Layout
+            description: "Centered: photo above name. Split: photo beside name. Banner: cover photo behind. Minimal: text only. Card: your introduction in a card with your bio."
+            type: select
+            options:
+              values: [centered, split, banner, minimal, card]
+          - name: showSocials
+            label: Show social links at the top
+            type: boolean
+      - name: sections
+        component: sections
+        description: The sections below the top of the homepage. Add, remove and reorder them; hide one to keep it without showing it.
+
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    filename:
+      template: "{primary}.md"
+      # Shown only when creating. The filename becomes the address (/pages/<filename>/) and never changes afterwards.
+      field: create
+    view:
+      primary: title
+      fields: [title, draft]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        description: Shown on cards that link to this page and in link previews.
+        type: text
+      - name: cover
+        label: Cover photo
+        description: Shown at the top of the page and on cards that link to it.
+        type: image
+      - name: draft
+        label: Draft (hide from site)
+        description: Drafts have no address and are skipped by cards and the menu.
+        type: boolean
+      - name: sections
+        component: sections
+
+  - name: profile
+    label: Profile
+    type: file
+    path: src/content/settings/profile.md
+    format: yaml-frontmatter
+    fields:
+      - name: name
+        label: Display name
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        type: string
+      - name: avatar
+        label: Profile photo
+        type: image
+      - name: cover
+        label: Cover photo
+        description: Used by the "Banner" homepage layout.
+        type: image
+      - name: socials
+        label: Social links
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: Link
+            type: string
+            required: true
+      - name: body
+        label: Bio
+        type: rich-text
+        options:
+          format: markdown
+
   - name: sake
     label: Sake
     type: collection
@@ -71,140 +303,14 @@ content:
         description: Tick while you are still writing. Drafts are saved but not shown on the site.
         type: boolean
       - name: featured
-        label: Show on homepage
-        description: Appears in the homepage "Featured" section.
+        label: Show in "Featured sake"
+        description: Appears in any "Featured sake" section.
         type: boolean
       - name: body
         label: Personal review
         type: rich-text
         options:
           format: markdown
-
-  - name: profile
-    label: Profile
-    type: file
-    path: src/content/settings/profile.md
-    format: yaml-frontmatter
-    fields:
-      - name: name
-        label: Display name
-        type: string
-        required: true
-      - name: tagline
-        label: Tagline
-        type: string
-      - name: avatar
-        label: Profile photo
-        type: image
-      - name: cover
-        label: Cover photo
-        description: Used by the "Banner" homepage layout.
-        type: image
-      - name: socials
-        label: Social links
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{label}"
-        fields:
-          - name: label
-            label: Label
-            type: string
-            required: true
-          - name: url
-            label: Link
-            type: string
-            required: true
-      - name: body
-        label: Bio
-        type: rich-text
-        options:
-          format: markdown
-
-  - name: home
-    label: Homepage layout
-    type: file
-    path: src/content/settings/home.md
-    format: yaml-frontmatter
-    fields:
-      - name: hero
-        label: Top of page
-        type: object
-        fields:
-          - name: layout
-            label: Layout
-            description: "Centered: photo above name. Split: photo beside name. Banner: cover photo behind. Minimal: text only."
-            type: select
-            options:
-              values: [centered, split, banner, minimal]
-          - name: showSocials
-            label: Show social links at the top
-            type: boolean
-      - name: sections
-        label: Sections
-        description: Add, remove and reorder the sections below the top of the page. Hide a section to keep it without showing it.
-        type: block
-        blockKey: type
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{type}: {heading}"
-        blocks:
-          - name: about
-            label: About me (shows your bio)
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: heading, label: Heading, type: string }
-          - name: featured
-            label: Featured sake
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: heading, label: Heading, type: string }
-              - { name: limit, label: How many to show, type: number, options: { min: 1 } }
-          - name: latest
-            label: Latest sake
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: heading, label: Heading, type: string }
-              - { name: limit, label: How many to show, type: number, options: { min: 1 } }
-          - name: text
-            label: Text
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: heading, label: Heading, type: string }
-              - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
-              - { name: align, label: Alignment, type: select, options: { values: [left, center] } }
-          - name: imageText
-            label: Image and text
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: heading, label: Heading, type: string }
-              - { name: image, label: Image, type: image }
-              - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
-              - { name: imageSide, label: Image side, type: select, options: { values: [left, right] } }
-          - name: gallery
-            label: Photo gallery
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: heading, label: Heading, type: string }
-              - { name: images, label: Photos, type: image, options: { multiple: true } }
-          - name: quote
-            label: Quote
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: text, label: Quote, type: text }
-              - { name: author, label: Who said it, type: string }
-          - name: links
-            label: Social links
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: heading, label: Heading, type: string }
-          - name: divider
-            label: Divider
-            fields:
-              - { name: hidden, component: hidden }
-              - { name: size, label: Spacing, type: select, options: { values: [small, large] } }
 
   - name: site
     label: Site settings and colors
@@ -220,17 +326,25 @@ content:
         label: Site description
         description: Shown in search results and link previews.
         type: text
-      - name: sakeTitle
-        label: Sake page heading
-        type: string
-      - name: sakeIntro
-        label: Sake page intro
-        type: text
-      - name: sakeView
-        label: Sake page layout
+      - name: language
+        label: Site language
+        description: "The language you write in. Picks fonts and line breaking that suit it. en: English. zh-Hant: Traditional Chinese. ja: Japanese."
         type: select
         options:
-          values: [grid, list]
+          values: [en, zh-Hant, ja]
+      - name: nav
+        label: Top menu
+        description: Links shown at the top of every page, after Home. Reorder to change their order. Leave empty to show only Home and Sake.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{kind} {label}"
+        fields:
+          - { name: kind, component: linkKind }
+          - { name: page, component: pagePicker }
+          - { name: label, label: Menu text, type: string, description: "Leave blank to use the page's title." }
+          - { name: url, label: Web address, type: string, description: Used when "Links to" is link. }
       - name: theme
         label: Look and feel
         type: object
@@ -282,3 +396,20 @@ content:
             type: select
             options:
               values: [narrow, normal, wide]
+          - name: motion
+            label: Animation
+            description: "off: no animation. subtle: gentle fades and page transitions. playful: livelier. Visitors who ask their device for less motion always get none."
+            type: select
+            options:
+              values: ["off", subtle, playful]
+      - name: sakeTitle
+        label: Sake page heading
+        type: string
+      - name: sakeIntro
+        label: Sake page intro
+        type: text
+      - name: sakeView
+        label: Sake page layout
+        type: select
+        options:
+          values: [grid, list]

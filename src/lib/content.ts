@@ -57,8 +57,75 @@ export async function getSake(): Promise<PublishedSake[]> {
 
 export const sakeUrl = (entry: SakeEntry) => `/sake/${entry.id}/`;
 
-/** Renders rich text stored in front matter (homepage text sections). */
+type PageEntry = CollectionEntry<'pages'>;
+
+/** Published owner pages (drafts excluded), in filename order. The single source for routes, cards and the menu. */
+export async function getPages(): Promise<PageEntry[]> {
+  return (await getCollection('pages', (entry) => !entry.data.draft)).sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export const pageUrl = (entry: PageEntry) => `/pages/${entry.id}/`;
+
+/** A CSS-safe view-transition name shared by a card's image and the page it opens. */
+export const transitionName = (kind: 'page' | 'sake', id: string) =>
+  `vt-${kind}-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+
+/** The CMS stores a picked page as its file path (src/content/pages/travel.md); older content may hold just the id. */
+const pageId = (ref: string) => ref.replace(/\\/g, '/').split('/').pop()!.replace(/\.md$/, '');
+
+export interface LinkItem {
+  kind: 'page' | 'sake' | 'link';
+  page?: string;
+  url?: string;
+  title?: string;
+  label?: string;
+  summary?: string;
+  image?: ImageMetadata;
+}
+
+export interface ResolvedLink {
+  href: string;
+  title: string;
+  summary?: string;
+  image?: ImageMetadata;
+  external: boolean;
+  /** Set for links to a page or the sake area, so the card image can morph into the destination. */
+  transition?: string;
+}
+
+/**
+ * Turns a CMS card or menu item into a link. Returns undefined for anything that can't be shown
+ * (a draft or deleted page, a link without an address), so the owner's mistakes skip an item instead of failing the build.
+ */
+export function resolveLink(item: LinkItem, pages: PageEntry[], sakeTitle = 'Sake'): ResolvedLink | undefined {
+  const text = item.title ?? item.label;
+  if (item.kind === 'sake') {
+    return { href: '/sake/', title: text ?? sakeTitle, summary: item.summary, image: item.image, external: false };
+  }
+  if (item.kind === 'link') {
+    if (!item.url) return undefined;
+    return {
+      href: item.url,
+      title: text ?? item.url,
+      summary: item.summary,
+      image: item.image,
+      external: /^https?:/i.test(item.url),
+    };
+  }
+  const page = item.page && pages.find((p) => p.id === pageId(item.page!));
+  if (!page) return undefined;
+  return {
+    href: pageUrl(page),
+    title: text ?? page.data.title,
+    summary: item.summary ?? page.data.summary,
+    image: item.image ?? page.data.cover,
+    external: false,
+    transition: transitionName('page', page.id),
+  };
+}
+
+/** Renders rich text stored in front matter (section text blocks). */
 export const md = (text: string | undefined) => (text ? (marked.parse(text, { async: false }) as string) : '');
 
-export const formatDate = (d: Date) =>
-  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const formatDate = (d: Date, locale = 'en-GB') =>
+  d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
