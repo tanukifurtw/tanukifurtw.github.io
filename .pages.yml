@@ -564,3 +564,30 @@ content:
         type: select
         options:
           values: [grid, list]
+      - name: rating
+        label: Rating style
+        description: How ratings look on sake cards and reviews. Ratings stay 1 to 5, in half steps.
+        type: object
+        fields:
+          - name: icon
+            label: Symbol
+            description: "star, heart, circle, cup (a sake cup) or flower (a cherry blossom)."
+            type: select
+            options:
+              values: [star, heart, circle, cup, flower]
+          - name: color
+            label: Color
+            description: "accent: the theme's accent color. gold: warm gold. custom: the color below."
+            type: select
+            options:
+              values: [accent, gold, custom]
+          - name: customColor
+            label: Custom color
+            description: "Hex code like #c9952b. Used when Color is custom."
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #c9952b"
+          - name: showNumber
+            label: Show the number next to the symbols
+            type: boolean

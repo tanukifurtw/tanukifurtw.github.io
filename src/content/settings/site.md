@@ -21,4 +21,8 @@ theme:
   width: normal
   motion: subtle
 sakeView: grid
+rating:
+  icon: star
+  color: accent
+  showNumber: true
 ---

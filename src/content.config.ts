@@ -295,6 +295,16 @@ const site = defineCollection({
         }),
       ),
       sakeView: z.preprocess(blank, z.enum(['grid', 'list']).default('grid')),
+      // How ratings look everywhere (cards and reviews). The scale stays 1–5 in half steps.
+      rating: z.preprocess(
+        (v) => v ?? {},
+        z.object({
+          icon: z.preprocess(blank, z.enum(['star', 'heart', 'circle', 'cup', 'flower']).default('star')),
+          color: z.preprocess(blank, z.enum(['accent', 'gold', 'custom']).default('accent')),
+          customColor: opt(hex),
+          showNumber: z.preprocess(blank, z.boolean().default(true)),
+        }),
+      ),
     }),
 });
 

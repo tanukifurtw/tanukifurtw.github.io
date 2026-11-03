@@ -5,6 +5,20 @@
 
 A personal landing page for tanukifurtw: an introduction, social links and small gateways to interests and personal pages. Sake is one secondary subpage, not the homepage focus. The owner should be able to arrange content, choose appearance presets and create supported subpages through Pages CMS without code or Git commands.
 
+## Rating style (2026-11-04)
+
+The site went live on 2026-11-04 from PR #1 (merge `e57bb85`); the deploy succeeded. Follow-up work is on branch `release/0.2.1`.
+
+**Site settings and colors → Rating style** controls how every rating looks, on sake cards and reviews:
+
+- **Symbol:** star, heart, circle, cup (a sake cup) or flower (a cherry blossom).
+- **Color:** the theme accent, gold (`#a87a1a`, at least 3:1 against every theme background), or a custom hex color.
+- **Show the number:** whether "3.5" appears next to the symbols.
+
+Ratings stay 1 to 5 in half steps. Filled parts use the rating color; the rest of the scale is drawn as outlines in the muted text color, so it stays visible on every theme. The screen-reader label ("Rated 3.5 out of 5") is unchanged. The symbols are inline SVG drawn for this site, not a font or an icon library.
+
+Verified locally: all five symbols at 3.5, with the accent, gold and custom colors and with the number hidden. The type check and build pass. A custom color's contrast is the owner's choice and isn't checked.
+
 ## Section styles (2026-11-04)
 
 Every section, on the homepage and on pages, has a **Style** group in Pages CMS. Each option is a dropdown, and `auto` keeps the section's usual look, so existing content looks the same as before.
