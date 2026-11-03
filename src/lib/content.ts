@@ -67,6 +67,8 @@ export async function getPages(): Promise<PageEntry[]> {
 export const pageUrl = (entry: PageEntry) => `/pages/${entry.id}/`;
 
 /** A CSS-safe view-transition name shared by a card's image and the page it opens. */
+export const SAKE_AREA_TRANSITION = 'vt-sake-area';
+
 export const transitionName = (kind: 'page' | 'sake', id: string) =>
   `vt-${kind}-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
@@ -97,10 +99,23 @@ export interface ResolvedLink {
  * Turns a CMS card or menu item into a link. Returns undefined for anything that can't be shown
  * (a draft or deleted page, a link without an address), so the owner's mistakes skip an item instead of failing the build.
  */
-export function resolveLink(item: LinkItem, pages: PageEntry[], sakeTitle = 'Sake'): ResolvedLink | undefined {
+export interface SakeArea {
+  title?: string;
+  cover?: ImageMetadata;
+}
+
+export function resolveLink(item: LinkItem, pages: PageEntry[], sakeArea: SakeArea = {}): ResolvedLink | undefined {
   const text = item.title ?? item.label;
   if (item.kind === 'sake') {
-    return { href: '/sake/', title: text ?? sakeTitle, summary: item.summary, image: item.image, external: false };
+    // Like page cards: the card image falls back to the sake page cover, and morphs into it when the page has one.
+    return {
+      href: '/sake/',
+      title: text ?? sakeArea.title ?? 'Sake',
+      summary: item.summary,
+      image: item.image ?? sakeArea.cover,
+      external: false,
+      transition: sakeArea.cover ? SAKE_AREA_TRANSITION : undefined,
+    };
   }
   if (item.kind === 'link') {
     if (!item.url) return undefined;

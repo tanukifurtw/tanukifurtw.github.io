@@ -14,6 +14,6 @@ const [site, home, profile, sake, pages] = await Promise.all([getSite(), getHome
     profile={profile}
     sake={sake}
     pages={pages}
-    sakeTitle={site.data.sakeTitle}
+    sakeArea={{ title: site.data.sakeTitle, cover: site.data.sakeCover }}
   />
 </BaseLayout>

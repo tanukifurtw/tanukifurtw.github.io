@@ -405,6 +405,10 @@ content:
       - name: sakeTitle
         label: Sake page heading
         type: string
+      - name: sakeCover
+        label: Sake page cover photo
+        description: Shown at the top of the sake page and on Sake cards that have no image of their own.
+        type: image
       - name: sakeIntro
         label: Sake page intro
         type: text

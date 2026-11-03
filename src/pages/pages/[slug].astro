@@ -1,8 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sections from '../../components/Sections.astro';
+import PageCover from '../../components/PageCover.astro';
 import { getPages, getProfile, getSake, getSite, transitionName } from '../../lib/content';
 import { getUi } from '../../lib/i18n';
 
@@ -23,21 +23,14 @@ const [site, profile, sake, pages, ui] = await Promise.all([getSite(), getProfil
     <h1>{title}</h1>
     {summary && <p class="summary">{summary}</p>}
   </header>
-  {
-    cover && (
-      <div class="container">
-        <Image
-          class="cover"
-          src={cover}
-          alt=""
-          width={1400}
-          priority
-          style={`view-transition-name:${transitionName('page', page.id)}`}
-        />
-      </div>
-    )
-  }
-  <Sections sections={sections} profile={profile} sake={sake} pages={pages} sakeTitle={site.data.sakeTitle} />
+  {cover && <PageCover image={cover} transition={transitionName('page', page.id)} />}
+  <Sections
+    sections={sections}
+    profile={profile}
+    sake={sake}
+    pages={pages}
+    sakeArea={{ title: site.data.sakeTitle, cover: site.data.sakeCover }}
+  />
 </BaseLayout>
 
 <style>
@@ -58,17 +51,5 @@ const [site, profile, sake, pages, ui] = await Promise.all([getSite(), getProfil
   .summary {
     font-size: 1.2rem;
     color: var(--muted);
-  }
-  .cover {
-    width: 100%;
-    aspect-ratio: 21 / 9;
-    object-fit: cover;
-    border-radius: var(--radius);
-    margin-top: 12px;
-  }
-  @media (max-width: 700px) {
-    .cover {
-      aspect-ratio: 16 / 10;
-    }
   }
 </style>

@@ -8,6 +8,7 @@ nav:
   - kind: sake
     label: Sake
 sakeTitle: Sake
+sakeCover: ../../assets/images/example-bottle.jpg
 sakeIntro: Every sake I've tasted, with notes and ratings.
 theme:
   preset: washi

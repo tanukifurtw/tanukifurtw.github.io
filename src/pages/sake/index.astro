@@ -1,15 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SakeCard from '../../components/SakeCard.astro';
-import { getSake, getSite } from '../../lib/content';
+import PageCover from '../../components/PageCover.astro';
+import { getSake, getSite, SAKE_AREA_TRANSITION } from '../../lib/content';
 import { countLabel, getUi } from '../../lib/i18n';
 
 const [site, sake, ui] = await Promise.all([getSite(), getSake(), getUi()]);
-const { sakeTitle = 'Sake', sakeIntro, sakeView } = site.data;
+const { sakeTitle = 'Sake', sakeIntro, sakeView, sakeCover } = site.data;
 const types = [...new Set(sake.map((s) => s.data.type).filter(Boolean))].sort();
 ---
 
-<BaseLayout title={sakeTitle} description={sakeIntro}>
+<BaseLayout title={sakeTitle} description={sakeIntro} image={sakeCover}>
+  {sakeCover && <PageCover image={sakeCover} transition={SAKE_AREA_TRANSITION} />}
   <section class="section container">
     <h1>{sakeTitle}</h1>
     {sakeIntro && <p class="muted intro">{sakeIntro}</p>}

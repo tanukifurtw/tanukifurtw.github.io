@@ -5,7 +5,7 @@ import { render } from 'astro:content';
 import SakeCard from './SakeCard.astro';
 import LinkCard from './LinkCard.astro';
 import SocialLinks from './SocialLinks.astro';
-import { md, resolveLink, type PublishedSake, type ResolvedLink } from '../lib/content';
+import { md, resolveLink, type PublishedSake, type ResolvedLink, type SakeArea } from '../lib/content';
 import { getUi } from '../lib/i18n';
 
 // Renders the ordered section blocks shared by the homepage and owner pages.
@@ -14,17 +14,17 @@ interface Props {
   profile: CollectionEntry<'profile'>;
   sake: PublishedSake[];
   pages: CollectionEntry<'pages'>[];
-  sakeTitle?: string;
+  sakeArea?: SakeArea;
 }
 
-const { profile, sake, pages, sakeTitle } = Astro.props;
+const { profile, sake, pages, sakeArea } = Astro.props;
 const sections = Astro.props.sections.filter((s) => !s.hidden);
 const { Content: Bio } = await render(profile);
 const ui = await getUi();
 const featured = sake.filter((s) => s.data.featured);
 
 const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['items']) =>
-  items.map((i) => resolveLink(i, pages, sakeTitle)).filter((l): l is ResolvedLink => !!l);
+  items.map((i) => resolveLink(i, pages, sakeArea)).filter((l): l is ResolvedLink => !!l);
 ---
 
 {

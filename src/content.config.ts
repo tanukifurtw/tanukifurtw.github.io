@@ -186,34 +186,37 @@ const pages = defineCollection({
 
 const site = defineCollection({
   loader: glob({ pattern: 'site.md', base: './src/content/settings' }),
-  schema: z.object({
-    title: z.string(),
-    description: opt(z.string()),
-    // Sets the page language, which picks fonts and line breaking that suit it.
-    language: z.preprocess(blank, z.enum(['en', 'zh-Hant', 'ja']).default('en')),
-    nav: optList(navItem),
-    sakeTitle: opt(z.string()),
-    sakeIntro: opt(z.string()),
-    theme: z.preprocess(
-      (v) => v ?? {},
-      z.object({
-        preset: z.preprocess(blank, z.enum(['sakura', 'washi', 'sumi', 'matcha', 'ai', 'custom']).default('washi')),
-        background: opt(hex),
-        surface: opt(hex),
-        text: opt(hex),
-        accent: opt(hex),
-        font: z.preprocess(blank, z.enum(['sans', 'serif', 'rounded', 'mincho']).default('sans')),
-        corners: z.preprocess(blank, z.enum(['rounded', 'square', 'pill']).default('rounded')),
-        width: z.preprocess(blank, z.enum(['narrow', 'normal', 'wide']).default('normal')),
-        // YAML 1.1 readers turn an unquoted `off` into false.
-        motion: z.preprocess(
-          (v) => (v === false ? 'off' : blank(v)),
-          z.enum(['off', 'subtle', 'playful']).default('subtle'),
-        ),
-      }),
-    ),
-    sakeView: z.preprocess(blank, z.enum(['grid', 'list']).default('grid')),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: opt(z.string()),
+      // Sets the page language, which picks fonts and line breaking that suit it.
+      language: z.preprocess(blank, z.enum(['en', 'zh-Hant', 'ja']).default('en')),
+      nav: optList(navItem),
+      sakeTitle: opt(z.string()),
+      // Banner on the sake page; also the default image for Sake cards, so the card can morph into it.
+      sakeCover: opt(image()),
+      sakeIntro: opt(z.string()),
+      theme: z.preprocess(
+        (v) => v ?? {},
+        z.object({
+          preset: z.preprocess(blank, z.enum(['sakura', 'washi', 'sumi', 'matcha', 'ai', 'custom']).default('washi')),
+          background: opt(hex),
+          surface: opt(hex),
+          text: opt(hex),
+          accent: opt(hex),
+          font: z.preprocess(blank, z.enum(['sans', 'serif', 'rounded', 'mincho']).default('sans')),
+          corners: z.preprocess(blank, z.enum(['rounded', 'square', 'pill']).default('rounded')),
+          width: z.preprocess(blank, z.enum(['narrow', 'normal', 'wide']).default('normal')),
+          // YAML 1.1 readers turn an unquoted `off` into false.
+          motion: z.preprocess(
+            (v) => (v === false ? 'off' : blank(v)),
+            z.enum(['off', 'subtle', 'playful']).default('subtle'),
+          ),
+        }),
+      ),
+      sakeView: z.preprocess(blank, z.enum(['grid', 'list']).default('grid')),
+    }),
 });
 
 export const collections = { sake, profile, home, pages, site };

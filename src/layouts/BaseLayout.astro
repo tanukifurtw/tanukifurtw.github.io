@@ -60,7 +60,7 @@ const rootStyle = Object.entries({
 const pages = await getPages();
 const menuItems = site.data.nav.length > 0 ? site.data.nav : [{ kind: 'sake' as const }];
 const menu = menuItems
-  .map((item) => resolveLink(item, pages, site.data.sakeTitle))
+  .map((item) => resolveLink(item, pages, { title: site.data.sakeTitle }))
   .filter((l): l is ResolvedLink => !!l);
 
 // Cross-document page transitions. Browsers without support, and visitors who prefer less motion, navigate normally.
