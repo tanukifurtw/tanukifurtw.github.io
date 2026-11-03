@@ -337,10 +337,10 @@ content:
         fields:
           - name: platform
             label: Platform
-            description: Choose a template, or use auto to recognize the platform from its link.
+            description: "Choose a platform, or leave it on auto to recognize it from the link (Mastodon must be chosen by hand). For email, use a link like mailto:you@example.com. Anything else shows a globe unless you upload a custom icon."
             type: select
             options:
-              values: [auto, x, youtube, instagram, twitch, discord, telegram, github, website]
+              values: [auto, x, bluesky, threads, facebook, instagram, youtube, tiktok, twitch, discord, telegram, line, weibo, qq, wechat, bilibili, xiaohongshu, zhihu, douban, plurk, pixiv, mastodon, reddit, pinterest, spotify, soundcloud, patreon, kofi, steam, untappd, github, email, website]
           - name: label
             label: Display name
             description: Optional. Leave blank to use the platform name, such as X or YouTube.
