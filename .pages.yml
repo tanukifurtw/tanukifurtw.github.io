@@ -334,7 +334,7 @@ content:
           values: [en, zh-Hant, ja]
       - name: nav
         label: Top menu
-        description: Links shown at the top of every page, after Home. Reorder to change their order. Leave empty to show only Home and Sake.
+        description: Links shown at the top of every page, after Home. Reorder to change their order. Leave empty to show only Home.
         type: object
         list:
           collapsible:

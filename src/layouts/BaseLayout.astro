@@ -56,10 +56,9 @@ const rootStyle = Object.entries({
   .map(([k, v]) => `${k}:${v}`)
   .join(';');
 
-// Top menu: the owner's list, or just Sake when it is empty. Drafts and deleted pages drop out.
+// Top menu: exactly the owner's list after Home (an empty list means Home only). Drafts and deleted pages drop out.
 const pages = await getPages();
-const menuItems = site.data.nav.length > 0 ? site.data.nav : [{ kind: 'sake' as const }];
-const menu = menuItems
+const menu = site.data.nav
   .map((item) => resolveLink(item, pages, { title: site.data.sakeTitle }))
   .filter((l): l is ResolvedLink => !!l);
 
@@ -107,6 +106,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     }
   </head>
   <body>
+    {
+      theme.motion !== 'off' && (
+        <script is:inline>
+          // Shared card-to-page transitions: only the card that was actually opened gets its name, at click time,
+          // so hovered or focused cards can never share a name. Without JavaScript, pages simply cross-fade.
+          (() => {
+            const clear = () =>
+              document.querySelectorAll('[data-vt-active]').forEach((img) => {
+                img.style.viewTransitionName = '';
+                img.removeAttribute('data-vt-active');
+              });
+            addEventListener('click', (e) => {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              const card = e.target instanceof Element && e.target.closest('a[href]')?.closest('[data-vt]');
+              clear();
+              const img = card && card.querySelector('img');
+              if (img) {
+                img.style.viewTransitionName = card.dataset.vt;
+                img.setAttribute('data-vt-active', '');
+              }
+            });
+            // Coming back via Back/Forward restores the page from cache; drop the old name.
+            addEventListener('pageshow', clear);
+          })();
+        </script>
+      )
+    }
     <Header title={site.data.title} links={menu} />
     <main>
       <slot />

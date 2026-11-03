@@ -16,7 +16,7 @@ const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
 
 <article
   class:list={['link-card', variant, !image && 'text-only']}
-  style={transition ? `--vt:${transition}` : undefined}
+  data-vt={transition}
 >
   {
     image && (
@@ -77,8 +77,6 @@ const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
   }
   .link-card:is(:hover, :focus-within) .media :global(img) {
     transform: scale(var(--zoom));
-    /* Only the card being opened gets the shared name, so the transition can't collide with other cards. */
-    view-transition-name: var(--vt, none);
   }
   .body {
     display: flex;

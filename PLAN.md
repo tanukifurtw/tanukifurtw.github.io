@@ -7,28 +7,28 @@ A personal landing page for tanukifurtw: an introduction, social links and small
 
 ## Revised direction (2026-11-04)
 
-This direction supersedes the sake-led defaults described in the implementation snapshot below. It is implemented on branch `release/0.2.0` (see "Milestone 0.2.0 status"); version 0.1.0 is on `release/0.1.0`.
+This direction supersedes the sake-led defaults described in the implementation snapshot below. It is implemented on branch `release/0.2.0`, which is pushed to GitHub but not merged into `main`, so nothing is live yet (see "Milestone 0.2.0 status"). Version 0.1.0 is the first commit on that branch and also exists as the local branch `release/0.1.0`.
 
 - **Personal homepage:** avatar/name, short introduction, social links and a compact set of interest/page cards. No featured or latest sake feed by default. Sake appears as one small card or navigation link.
 - **Editable subpages:** add a general Pages collection with title, stable slug, summary, optional cover, draft status and ordered content blocks. Generate a real URL for each published page, such as `/pages/travel/`. Keep `/sake/` as its existing specialized collection.
 - **Editable navigation:** let the owner choose which published pages appear as homepage cards and reorder those cards. Page creation must not require a developer. Reserve nested page trees for later; a flat collection is sufficient initially.
 - **Expandable content:** support an accordion block for short content within a page. Longer content opens a real subpage, with a visual card-to-page transition where supported. Direct links, reload, browser Back and keyboard navigation must work without relying on the animation.
 - **Motion:** propose a short entrance sequence, subtle card hover/focus feedback and smooth page transitions. Provide site-wide Off / Subtle / Playful presets; default to Subtle. Honor reduced-motion preferences and keep content visible when JavaScript or transition support is absent. Avoid scroll hijacking, mandatory loading intros and autoplay sound.
-- **Owner controls:** page creation, card order, section order, visibility and motion preset belong in the CMS. These are proposed features, not current capabilities.
+- **Owner controls:** page creation, card order, section order, visibility and motion preset belong in the CMS. All of these are implemented in the CMS config; they have not yet been tried in the hosted CMS.
 
 ### Design review and proposed visual direction (2026-11-04)
 
 Review scope: inspected the current components, styles and default content. This is a source-based design review, not a fresh rendered desktop/phone verification.
 
-**Findings in the current implementation:**
+**Findings in the 0.1.0 implementation** (status after 0.2.0 in brackets):
 
-- The site title, profile tagline, bio prompt and two homepage bottle sections still frame the whole site as a sake journal.
-- The centered avatar, uniform stacked sections and repeated bottle grids give the homepage a journal structure. There is no general interest-card component to introduce other parts of the owner's life.
+- The site title, profile tagline, bio prompt and two homepage bottle sections still frame the whole site as a sake journal. [Fixed: personal defaults; sake is one card and menu link.]
+- The centered avatar, uniform stacked sections and repeated bottle grids give the homepage a journal structure. There is no general interest-card component to introduce other parts of the owner's life. [Partly fixed: Cards section and pages added. The intro is still a full-width card above the cards rather than one combined grid.]
 - The warm neutral palette and restrained accent can carry over. Changing colors alone will not establish a personal identity; the owner's actual avatar, imagery and writing matter more than placeholder assets.
-- The header hard-codes Home and Sake. Its brand cannot wrap, while navigation cannot shrink; test long titles and additional links on small screens before adding pages.
-- About/text blocks have a fixed 760 px maximum instead of honoring a narrower site container. Image-and-text blocks retain two columns when no image is supplied, leaving the text in half the available desktop width.
-- Gallery images have empty alt text with no per-image description field. Add caption/alt controls for meaningful personal photos.
-- Reduced-motion CSS currently disables transitions but not keyframe animations or their pseudo-elements. Extend it when entrance and page animations are added.
+- The header hard-codes Home and Sake. Its brand cannot wrap, while navigation cannot shrink; test long titles and additional links on small screens before adding pages. [Fixed: editable menu; brand and menu wrap; checked at 360 px.]
+- About/text blocks have a fixed 760 px maximum instead of honoring a narrower site container. Image-and-text blocks retain two columns when no image is supplied, leaving the text in half the available desktop width. [Fixed.]
+- Gallery images have empty alt text with no per-image description field. Add caption/alt controls for meaningful personal photos. [Fixed for section galleries; sake entry galleries still use generated alt text.]
+- Reduced-motion CSS currently disables transitions but not keyframe animations or their pseudo-elements. Extend it when entrance and page animations are added. [Fixed: covers animations, pseudo-elements and view transitions.]
 
 **Proposed visual direction: a small, expressive personal homepage.**
 
@@ -65,13 +65,15 @@ Review scope: inspected the current components, styles and default content. This
 
 ### Milestone 0.2.0 status (2026-11-04)
 
-Built on `release/0.2.0`. `astro check` reports no errors and a production build passes. Nothing is pushed, and nothing has been tried in the hosted Pages CMS.
+Committed on `release/0.2.0` and pushed to GitHub; not merged into `main`, so not deployed. `astro check` reports no errors and a production build passes on Node 24 (24.0, 24.4, 24.9 and 24.22, including a fresh clone with `npm ci`). Nothing has been tried in the hosted Pages CMS.
+
+**Build environment note:** a reviewer saw `require is not defined` from `yaml` during content generation under Node 24. It could not be reproduced on any of the versions above. If it recurs, delete `node_modules` and `.astro`, run `npm ci` with the same Node version used to build, and record the exact Node version and command.
 
 **What the owner can now do in Pages CMS:**
 
 - **Pages** (`src/content/pages/<filename>.md`, published at `/pages/<filename>/`): title, summary, cover photo, draft, and the same section blocks as the homepage. The filename is set only on creation, so renaming a page never changes its address.
 - **Cards section** with three layouts (grid, feature with a large first card, list). Each card links to a page (picked from a list), the sake area, or any web address. Card title, summary and image fall back to the page's own. Cards for draft or deleted pages, and links without an address, are skipped.
-- **Top menu** in Site settings, built from the same link types. An empty menu shows Home and Sake.
+- **Top menu** in Site settings, built from the same link types. Home always comes first; an empty menu shows only Home.
 - **Accordion section**: native `<details>`/`<summary>`, keyboard operable, with 52 px rows.
 - **Gallery photos** now have a description (alt text) and an optional caption.
 - **Intro card hero layout**: name, tagline, bio and social links in one compact card. This is the new default.
@@ -81,7 +83,7 @@ Built on `release/0.2.0`. `astro check` reports no errors and a production build
 **Motion implementation:**
 
 - Page transitions use native cross-document view transitions (`@view-transition`), only when Animation isn't off and the visitor hasn't asked for reduced motion. Unsupported browsers navigate normally.
-- A card's image carries a shared `view-transition-name` only while that card is hovered or keyboard-focused, so names never collide.
+- A card's image gets its shared `view-transition-name` only when that card is clicked or opened with Enter, set by a small inline script, so two cards can never share a name (for example one focused and another clicked, or the same page linked twice). Back/Forward clears it. Without JavaScript, pages cross-fade.
 - Sections rise in with a short stagger. Controls take 200 ms (subtle) or 240 ms (playful); page transitions 280 or 350 ms. Content stays visible if animations never run, and nothing depends on JavaScript.
 - Reduced motion or Animation off removes every transition and animation, including `::view-transition-*` pseudo-elements.
 
@@ -116,7 +118,7 @@ The existing status and checkmarks below describe the earlier implementation onl
 
 ## Current status (2026-11-04)
 
-All templates, the content schema, `.pages.yml`, styles and the deployment workflow are implemented. `astro check` reports no errors, and a local production build passes. Nothing has been committed or pushed yet. GitHub Pages is set to deploy from **GitHub Actions** (`build_type: workflow`, rechecked 2026-11-04).
+All templates, the content schema, `.pages.yml`, styles and the deployment workflow are implemented. `astro check` reports no errors, and a local production build passes. This version is committed as 0.1.0 (`9d08c02`) and is included in the pushed `release/0.2.0` branch. GitHub Pages is set to deploy from **GitHub Actions** (`build_type: workflow`, rechecked 2026-11-04).
 
 Verified locally with temporary test content, since removed:
 
@@ -272,7 +274,7 @@ Search, filtering and sorting run in the browser over data attributes on the ren
 | Tagline | `tagline` | string |
 | Profile photo | `avatar` | image |
 | Cover photo | `cover` | image (used by the banner hero) |
-| Social links | `socials` | object list: `label`, `url` |
+| Social links | `socials` | object list: `platform` (auto, X, YouTube, Instagram, Twitch, Discord, Telegram, GitHub, Website), `label` (optional), `url`, `description` (optional) |
 | Bio | *(body)* | rich-text (Markdown) |
 
 ### Homepage layout: `src/content/settings/home.md`

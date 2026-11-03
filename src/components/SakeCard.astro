@@ -21,7 +21,7 @@ const { name, brewery, type, image, rating, intro } = entry.data;
   data-type={type ?? ''}
   data-rating={rating}
   data-order={order}
-  style={`--vt:${transitionName('sake', entry.id)}`}
+  data-vt={transitionName('sake', entry.id)}
 >
   <a class="photo" href={sakeUrl(entry)} tabindex="-1" aria-hidden="true">
     <Image src={image} alt="" width={view === 'list' ? 240 : 480} />
@@ -56,10 +56,6 @@ const { name, brewery, type, image, rating, intro } = entry.data;
     display: block;
     aspect-ratio: 3 / 4;
     background: var(--accent-soft);
-  }
-  /* Only the card being opened gets the shared name, so the photo morphs into the detail page. */
-  .card:is(:hover, :focus-within) .photo :global(img) {
-    view-transition-name: var(--vt);
   }
   .photo :global(img) {
     width: 100%;
