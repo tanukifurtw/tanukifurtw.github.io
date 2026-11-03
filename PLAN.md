@@ -5,6 +5,14 @@
 
 A personal landing page for tanukifurtw: an introduction, social links and small gateways to interests and personal pages. Sake is one secondary subpage, not the homepage focus. The owner should be able to arrange content, choose appearance presets and create supported subpages through Pages CMS without code or Git commands.
 
+## Social link icons (2026-11-04)
+
+Social links show real platform icons instead of letter badges: X, YouTube, Instagram, Twitch, Discord, Telegram and GitHub. They come from **Simple Icons** (`simple-icons` npm package, CC0) and are bundled at build time. Other websites get a globe. Nothing is fetched from the platforms, at build time or in visitors' browsers; favicon fetching was rejected for privacy and reliability.
+
+Each social link in **Profile → Social links** also has an optional **Custom icon** upload, which replaces the platform icon (for a blog, shop or any site without a preset). It's resized to a 96 px WebP. Badge colors stay darker than some official brand colors so the icons stay visible on their white tiles.
+
+Verified locally: all seven platform icons, the globe and an uploaded custom icon, on both cards and buttons.
+
 ## Rating style (2026-11-04)
 
 The site went live on 2026-11-04 from PR #1 (merge `e57bb85`); the deploy succeeded. Follow-up work is on branch `release/0.2.1`.

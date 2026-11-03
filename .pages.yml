@@ -355,6 +355,10 @@ content:
             label: Link
             type: string
             required: true
+          - name: icon
+            label: Custom icon
+            description: Optional. Upload a small square logo to replace the platform icon, for example for your blog or shop.
+            type: image
       - name: body
         label: Bio
         type: rich-text
