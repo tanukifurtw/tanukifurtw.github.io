@@ -60,14 +60,17 @@ const sake = defineCollection({
   // failing the build, which would also block every other change the owner saves.
 });
 
-const socialLink = z.object({
-  platform: z.preprocess(blank, z.enum(SOCIAL_PLATFORMS).default('auto')),
-  label: opt(z.string()),
-  labelEn: en,
-  url: z.string(),
-  description: opt(z.string()),
-  descriptionEn: en,
-});
+const socialLink = (image: ImageFunction) =>
+  z.object({
+    platform: z.preprocess(blank, z.enum(SOCIAL_PLATFORMS).default('auto')),
+    label: opt(z.string()),
+    labelEn: en,
+    url: z.string(),
+    description: opt(z.string()),
+    descriptionEn: en,
+    // Optional uploaded icon that replaces the platform icon.
+    icon: opt(image()),
+  });
 
 const profile = defineCollection({
   loader: glob({ pattern: 'profile.md', base: './src/content/settings' }),
@@ -81,7 +84,7 @@ const profile = defineCollection({
       bioEn: en,
       avatar: opt(image()),
       cover: opt(image()),
-      socials: optList(socialLink),
+      socials: optList(socialLink(image)),
     }),
 });
 
@@ -295,6 +298,16 @@ const site = defineCollection({
         }),
       ),
       sakeView: z.preprocess(blank, z.enum(['grid', 'list']).default('grid')),
+      // How ratings look everywhere (cards and reviews). The scale stays 1–5 in half steps.
+      rating: z.preprocess(
+        (v) => v ?? {},
+        z.object({
+          icon: z.preprocess(blank, z.enum(['star', 'heart', 'circle', 'cup', 'flower']).default('star')),
+          color: z.preprocess(blank, z.enum(['accent', 'gold', 'custom']).default('accent')),
+          customColor: opt(hex),
+          showNumber: z.preprocess(blank, z.boolean().default(true)),
+        }),
+      ),
     }),
 });
 
