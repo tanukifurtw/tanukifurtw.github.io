@@ -1,6 +1,42 @@
-import { getSite } from './content';
+// Site languages. The main language is served at the root (/, /sake/, /about/); others get a prefix (/en/...).
+// Keep in sync with i18n in astro.config.mjs.
+export const LOCALES = ['zh-tw', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = 'zh-tw';
 
-// Fixed interface text, in the site language chosen in Site settings. Owner-written content is never translated.
+/** Per-locale settings: the html lang, which interface strings to use, and the name shown in the switcher. */
+export const LOCALE_INFO: Record<Locale, { lang: string; strings: keyof typeof strings; name: string }> = {
+  'zh-tw': { lang: 'zh-Hant-TW', strings: 'zh-Hant', name: '中文' },
+  en: { lang: 'en', strings: 'en', name: 'English' },
+};
+
+/** Narrows Astro.currentLocale (a plain string) to a site locale. */
+export const asLocale = (value: string | undefined): Locale =>
+  (LOCALES as readonly string[]).includes(value ?? '') ? (value as Locale) : DEFAULT_LOCALE;
+
+/** "/sake/" in a locale: unchanged for the main language, "/en/sake/" for English. */
+export const localePath = (locale: Locale, path: string) => (locale === DEFAULT_LOCALE ? path : `/${locale}${path}`);
+
+/** Strips a locale prefix: "/en/sake/" -> "/sake/". Addresses mirror each other, so this finds the equivalent page. */
+export const basePath = (pathname: string) => {
+  for (const locale of LOCALES) {
+    if (locale === DEFAULT_LOCALE) continue;
+    if (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)) return pathname.slice(locale.length + 1) || '/';
+  }
+  return pathname;
+};
+
+/**
+ * Owner-written text with an optional English twin field (e.g. heading + headingEn).
+ * In English it uses the twin when filled; otherwise it falls back to the original and reports its language,
+ * so the page can mark that text with the right lang attribute.
+ */
+export function pick(locale: Locale, original: string | undefined, english: string | undefined) {
+  if (locale === 'en' && english?.trim()) return { text: english, lang: undefined };
+  return { text: original, lang: locale !== DEFAULT_LOCALE && original ? LOCALE_INFO[DEFAULT_LOCALE].lang : undefined };
+}
+
+// Fixed interface text. Owner-written content is never machine-translated.
 const strings = {
   en: {
     home: 'Home',
@@ -28,6 +64,8 @@ const strings = {
     morePhotos: 'More photos',
     photo: 'photo',
     rated: 'Rated {n} out of 5',
+    switchTo: 'Language',
+    untranslated: 'This page has not been translated into English yet, so it is shown in the original language.',
     notFoundTitle: 'Page not found',
     notFoundBody: "The page you were looking for doesn't exist, or it was moved back to draft.",
     by: ' by ',
@@ -59,6 +97,8 @@ const strings = {
     morePhotos: '更多照片',
     photo: '照片',
     rated: '評分 {n} / 5',
+    switchTo: '語言',
+    untranslated: '此頁面尚未翻譯，以原文顯示。',
     notFoundTitle: '找不到頁面',
     notFoundBody: '你要找的頁面不存在，或已改回草稿。',
     by: '，',
@@ -90,6 +130,8 @@ const strings = {
     morePhotos: 'その他の写真',
     photo: '写真',
     rated: '評価 {n} / 5',
+    switchTo: '言語',
+    untranslated: 'このページはまだ翻訳されていないため、原文で表示しています。',
     notFoundTitle: 'ページが見つかりません',
     notFoundBody: 'お探しのページは存在しないか、下書きに戻されました。',
     by: '・',
@@ -99,10 +141,8 @@ const strings = {
 
 export type Ui = Record<keyof (typeof strings)['en'], string>;
 
-export async function getUi(): Promise<Ui> {
-  const site = await getSite();
-  return strings[site.data.language];
-}
+/** Interface text for a locale. Japanese strings are kept for when a Japanese locale is added. */
+export const uiFor = (locale: Locale): Ui => strings[LOCALE_INFO[locale].strings];
 
 /** "3 bottles" / "3 瓶" / "3 本". */
 export const countLabel = (ui: Ui, n: number) =>

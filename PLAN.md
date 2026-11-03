@@ -5,6 +5,43 @@
 
 A personal landing page for tanukifurtw: an introduction, social links and small gateways to interests and personal pages. Sake is one secondary subpage, not the homepage focus. The owner should be able to arrange content, choose appearance presets and create supported subpages through Pages CMS without code or Git commands.
 
+## Two languages (2026-11-04)
+
+The site is bilingual: **Traditional Chinese is the main language at the root, English is under `/en/`.** The design (theme, fonts, animation, page width, menu, homepage and page section order, photos) is shared; only text is translated.
+
+| | Traditional Chinese (main) | English |
+|---|---|---|
+| Homepage | `/` | `/en/` |
+| A page | `/about/` | `/en/about/` |
+| Sake | `/sake/`, `/sake/<bottle>/` | `/en/sake/`, `/en/sake/<bottle>/` |
+
+**How translations are stored:** every text field has an English twin in the same file, shown next to it in Pages CMS with "(English)" in its label: `heading`/`headingEn`, `title`/`titleEn`, `body`/`bodyEn`, and so on. The bio and sake reviews, whose originals are the file body, use `bioEn` and `reviewEn`. There is one file per page, entry or setting, so rearranging the homepage or changing a photo happens once.
+
+**Behaviour:**
+
+- A blank English field shows the Chinese original, marked `lang="zh-Hant-TW"` so screen readers and fonts treat it correctly.
+- A page without `titleEn`, or a sake entry without `nameEn` and `reviewEn`, shows a note on its English address that it hasn't been translated yet. Every page still exists at `/en/...`, so the switcher always has a target.
+- The header language switcher (中文 / English) links to the same page in the other language.
+- `/` is a real homepage with no redirect. Visitors aren't redirected by browser language.
+- `<html lang>`, fonts and interface labels follow the address. English pages keep Traditional Chinese font fallbacks for untranslated text.
+- Each page has `hreflang` alternates plus `x-default` (the Chinese version), and the sitemap pairs each address with its other-language version.
+- The 404 page shows both languages, because GitHub Pages serves one 404 file for every missing address.
+- Reserved page names now also include `zh-tw`, `en`, `ja` and `zh`.
+
+**Implementation:**
+
+- The languages are configured in `astro.config.mjs` (i18n, `prefixDefaultLocale: false`) and `src/lib/i18n.ts` (`LOCALES`, `localePath`, `basePath`, `pick`).
+- Each page template lives once in `src/views/` and is reused by thin route files under `src/pages/` and `src/pages/en/`.
+- The old single "Site language" setting is gone; an old `language` value in `site.md` is ignored.
+- Japanese interface labels remain in `i18n.ts` for a future `/ja/`, which would need a locale entry and twin fields.
+
+**Sample content:** the placeholders are now Chinese with English twins. Six sample social links point to platform home pages (not real accounts) and are labelled as samples to replace. Remove or replace them before going live.
+
+**Not yet verified:**
+
+- Editing the English twin fields in the hosted Pages CMS, including how the editor shows that many paired fields.
+- Whether the owner finds the Chinese text and labels natural.
+
 ## Social card templates (2026-11-04)
 
 Implemented in the existing Social links section: buttons, cards or compact list rows, using the account links and order from Profile. Each profile link has a platform preset (auto, X, YouTube, Instagram, Twitch, Discord, Telegram, GitHub or Website), optional display name, URL and optional description. Auto recognizes the URL locally; there are no embedded feeds or third-party scripts. Existing label-and-URL entries continue to work. The homepage includes an empty-by-default card section that appears once account links are added; no example accounts are published.
@@ -83,7 +120,7 @@ Committed on `release/0.2.0` and pushed to GitHub; not merged into `main`, so no
 - **Accordion section**: native `<details>`/`<summary>`, keyboard operable, with 52 px rows.
 - **Gallery photos** now have a description (alt text) and an optional caption.
 - **Intro card hero layout**: name, tagline, bio and social links in one compact card. This is the new default.
-- **Site language** (en, zh-Hant, ja): sets `lang`, font stacks (Traditional Chinese uses PingFang TC, Microsoft JhengHei or Noto Sans TC; serif and mincho load Noto Serif TC), CJK line height, and translated interface labels. Owner-written content is never translated.
+- **Site language** (en, zh-Hant, ja): sets `lang`, font stacks (Traditional Chinese uses PingFang TC, Microsoft JhengHei or Noto Sans TC; serif and mincho load Noto Serif TC), CJK line height, and translated interface labels. Owner-written content is never translated. *Superseded by the two-language site (see "Two languages"): the language now follows the address.*
 - **Animation** (off, subtle, playful; default subtle).
 
 **Motion implementation:**

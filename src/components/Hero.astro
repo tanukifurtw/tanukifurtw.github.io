@@ -3,6 +3,8 @@ import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import SocialLinks from './SocialLinks.astro';
+import { md } from '../lib/content';
+import { asLocale, DEFAULT_LOCALE, LOCALE_INFO, pick } from '../lib/i18n';
 
 interface Props {
   profile: CollectionEntry<'profile'>;
@@ -11,7 +13,11 @@ interface Props {
 }
 
 const { profile, layout, showSocials } = Astro.props;
-const { name, tagline, avatar, cover, socials } = profile.data;
+const locale = asLocale(Astro.currentLocale);
+const { avatar, cover, socials } = profile.data;
+const name = pick(locale, profile.data.name, profile.data.nameEn);
+const tagline = pick(locale, profile.data.tagline, profile.data.taglineEn);
+const englishBio = locale !== DEFAULT_LOCALE ? profile.data.bioEn?.trim() : undefined;
 const showAvatar = avatar && layout !== 'minimal';
 const align = layout === 'centered' || layout === 'banner' ? 'center' : 'left';
 // The card layout is a compact introduction that includes the bio, so visitors reach the page cards quickly.
@@ -27,16 +33,19 @@ const { Content: Bio } = await render(profile);
     )
   }
   <div class="container inner">
-    {showAvatar && <Image class="avatar" src={avatar} alt={name} width={320} priority />}
+    {showAvatar && <Image class="avatar" src={avatar} alt={name.text ?? ''} width={320} priority />}
     <div class="text">
-      <h1>{name}</h1>
-      {tagline && <p class="tagline">{tagline}</p>}
+      <h1 lang={name.lang}>{name.text}</h1>
+      {tagline.text && <p class="tagline" lang={tagline.lang}>{tagline.text}</p>}
       {
-        layout === 'card' && (
-          <div class="prose bio">
-            <Bio />
-          </div>
-        )
+        layout === 'card' &&
+          (englishBio ? (
+            <div class="prose bio" set:html={md(englishBio)} />
+          ) : (
+            <div class="prose bio" lang={locale !== DEFAULT_LOCALE ? LOCALE_INFO[DEFAULT_LOCALE].lang : undefined}>
+              <Bio />
+            </div>
+          ))
       }
       {showSocials && <SocialLinks links={socials} align={align} />}
     </div>

@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { marked } from 'marked';
+import { DEFAULT_LOCALE, LOCALES, localePath, pick, type Locale } from './i18n';
 
 export async function getSite() {
   const entry = await getEntry('site', 'site');
@@ -55,15 +56,26 @@ export async function getSake(): Promise<PublishedSake[]> {
   );
 }
 
-export const sakeUrl = (entry: SakeEntry) => `/sake/${entry.id}/`;
+export const sakeUrl = (entry: SakeEntry, locale: Locale = DEFAULT_LOCALE) => localePath(locale, `/sake/${entry.id}/`);
 
 type PageEntry = CollectionEntry<'pages'>;
 
 /**
- * Page filenames that would clash with the site's own addresses (/sake/, /404/, built assets) or that are kept
- * for later use. A page with one of these names is left off the site instead of breaking the build.
+ * Page filenames that would clash with the site's own addresses (/sake/, /404/, language prefixes, built assets)
+ * or that are kept for later use. A page with one of these names is left off the site instead of breaking the build.
  */
-export const RESERVED_PAGE_NAMES = new Set(['sake', 'index', '404', 'pages', '_astro', 'favicon', 'robots']);
+export const RESERVED_PAGE_NAMES = new Set([
+  'sake',
+  'index',
+  '404',
+  'pages',
+  '_astro',
+  'favicon',
+  'robots',
+  ...LOCALES,
+  'ja',
+  'zh',
+]);
 
 const warnedPages = new Set<string>();
 const hasAllowedName = (entry: PageEntry) => {
@@ -82,7 +94,7 @@ export async function getPages(): Promise<PageEntry[]> {
   );
 }
 
-export const pageUrl = (entry: PageEntry) => `/${entry.id}/`;
+export const pageUrl = (entry: PageEntry, locale: Locale = DEFAULT_LOCALE) => localePath(locale, `/${entry.id}/`);
 
 /** A CSS-safe view-transition name shared by a card's image and the page it opens. */
 export const SAKE_AREA_TRANSITION = 'vt-sake-area';
@@ -98,14 +110,19 @@ export interface LinkItem {
   page?: string;
   url?: string;
   title?: string;
+  titleEn?: string;
   label?: string;
+  labelEn?: string;
   summary?: string;
+  summaryEn?: string;
   image?: ImageMetadata;
 }
 
 export interface ResolvedLink {
   href: string;
   title: string;
+  /** Set when the title or summary is shown in the original language on a translated page. */
+  lang?: string;
   summary?: string;
   image?: ImageMetadata;
   external: boolean;
@@ -113,23 +130,33 @@ export interface ResolvedLink {
   transition?: string;
 }
 
-/**
- * Turns a CMS card or menu item into a link. Returns undefined for anything that can't be shown
- * (a draft or deleted page, a link without an address), so the owner's mistakes skip an item instead of failing the build.
- */
 export interface SakeArea {
   title?: string;
+  titleEn?: string;
   cover?: ImageMetadata;
 }
 
-export function resolveLink(item: LinkItem, pages: PageEntry[], sakeArea: SakeArea = {}): ResolvedLink | undefined {
-  const text = item.title ?? item.label;
+/**
+ * Turns a CMS card or menu item into a link in the given language. Returns undefined for anything that can't be shown
+ * (a draft or deleted page, a link without an address), so the owner's mistakes skip an item instead of failing the build.
+ * Text prefers the item's own wording, then the linked page's, each in English when translated.
+ */
+export function resolveLink(
+  item: LinkItem,
+  pages: PageEntry[],
+  sakeArea: SakeArea = {},
+  locale: Locale = DEFAULT_LOCALE,
+): ResolvedLink | undefined {
+  const own = pick(locale, item.title ?? item.label, item.titleEn ?? item.labelEn);
+  const ownSummary = pick(locale, item.summary, item.summaryEn);
   if (item.kind === 'sake') {
     // Like page cards: the card image falls back to the sake page cover, and morphs into it when the page has one.
+    const title = own.text ? own : pick(locale, sakeArea.title, sakeArea.titleEn);
     return {
-      href: '/sake/',
-      title: text ?? sakeArea.title ?? 'Sake',
-      summary: item.summary,
+      href: localePath(locale, '/sake/'),
+      title: title.text ?? 'Sake',
+      lang: title.lang ?? ownSummary.lang,
+      summary: ownSummary.text,
       image: item.image ?? sakeArea.cover,
       external: false,
       transition: sakeArea.cover ? SAKE_AREA_TRANSITION : undefined,
@@ -139,18 +166,22 @@ export function resolveLink(item: LinkItem, pages: PageEntry[], sakeArea: SakeAr
     if (!item.url) return undefined;
     return {
       href: item.url,
-      title: text ?? item.url,
-      summary: item.summary,
+      title: own.text ?? item.url,
+      lang: own.lang ?? ownSummary.lang,
+      summary: ownSummary.text,
       image: item.image,
       external: /^https?:/i.test(item.url),
     };
   }
   const page = item.page && pages.find((p) => p.id === pageId(item.page!));
   if (!page) return undefined;
+  const title = own.text ? own : pick(locale, page.data.title, page.data.titleEn);
+  const summary = ownSummary.text ? ownSummary : pick(locale, page.data.summary, page.data.summaryEn);
   return {
-    href: pageUrl(page),
-    title: text ?? page.data.title,
-    summary: item.summary ?? page.data.summary,
+    href: pageUrl(page, locale),
+    title: title.text ?? page.id,
+    lang: title.lang ?? summary.lang,
+    summary: summary.text,
     image: item.image ?? page.data.cover,
     external: false,
     transition: transitionName('page', page.id),

@@ -1,23 +1,27 @@
 ---
 import type { ResolvedLink } from '../lib/content';
-import { getUi } from '../lib/i18n';
+import { asLocale, localePath, uiFor, type Locale } from '../lib/i18n';
 
 interface Props {
   title: string;
   links: ResolvedLink[];
+  /** The current page in each language, for the language switcher. Empty hides it. */
+  alternates: { locale: Locale; href: string; lang: string; name: string }[];
 }
 
-const { title, links } = Astro.props;
-const ui = await getUi();
+const { title, links, alternates } = Astro.props;
+const locale = asLocale(Astro.currentLocale);
+const ui = uiFor(locale);
+const home = localePath(locale, '/');
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isCurrent = (href: string) => (href === home ? path === home : path.startsWith(href));
 ---
 
 <header class="site-header">
   <div class="container inner">
-    <a class="brand" href="/">{title}</a>
+    <a class="brand" href={home}>{title}</a>
     <nav aria-label="Main">
-      <a href="/" aria-current={isCurrent('/') ? 'page' : undefined}>{ui.home}</a>
+      <a href={home} aria-current={isCurrent(home) ? 'page' : undefined}>{ui.home}</a>
       {
         links.map((l) => (
           <a
@@ -25,9 +29,26 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
             aria-current={!l.external && isCurrent(l.href) ? 'page' : undefined}
             {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
           >
-            {l.title}
+            <span lang={l.lang}>{l.title}</span>
           </a>
         ))
+      }
+      {
+        alternates.length > 1 && (
+          <span class="languages" role="group" aria-label={ui.switchTo}>
+            {alternates.map((a) => (
+              <a
+                class="language"
+                href={a.href}
+                hreflang={a.lang}
+                lang={a.lang}
+                aria-current={a.locale === locale ? 'true' : undefined}
+              >
+                {a.name}
+              </a>
+            ))}
+          </span>
+        )
       }
     </nav>
   </div>
@@ -83,6 +104,16 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
   }
   nav a:hover {
     color: var(--text);
+  }
+  .languages {
+    display: inline-flex;
+    margin-inline-start: 8px;
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid var(--border);
+  }
+  nav .language[aria-current='true'] {
+    color: var(--text);
+    font-weight: 600;
   }
   nav a[aria-current='page'] {
     color: var(--accent);

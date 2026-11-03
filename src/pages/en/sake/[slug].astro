@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import SakeEntryView from '../../../views/SakeEntryView.astro';
+import { getSake } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const sake = await getSake();
+  return sake.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+---
+
+<SakeEntryView entry={Astro.props.entry} />

@@ -1,0 +1,19 @@
+---
+// Shown on translated addresses (e.g. /en/about/) whose content hasn't been translated yet.
+import { asLocale, uiFor } from '../lib/i18n';
+
+const ui = uiFor(asLocale(Astro.currentLocale));
+---
+
+<p class="notice" role="note">{ui.untranslated}</p>
+
+<style>
+  .notice {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: var(--radius-btn);
+    font-size: 0.95rem;
+  }
+</style>

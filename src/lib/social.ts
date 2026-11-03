@@ -16,7 +16,9 @@ export interface SocialLink {
   url: string;
   platform?: SocialPlatform;
   label?: string;
+  labelEn?: string;
   description?: string;
+  descriptionEn?: string;
 }
 
 /** Infer branding locally. No platform embeds, API calls or tracking scripts. */

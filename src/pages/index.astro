@@ -1,19 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import Sections from '../components/Sections.astro';
-import { getHome, getPages, getProfile, getSake, getSite } from '../lib/content';
-
-const [site, home, profile, sake, pages] = await Promise.all([getSite(), getHome(), getProfile(), getSake(), getPages()]);
+import HomeView from '../views/HomeView.astro';
 ---
 
-<BaseLayout image={profile.data.cover ?? profile.data.avatar}>
-  <Hero profile={profile} layout={home.data.hero.layout} showSocials={home.data.hero.showSocials} />
-  <Sections
-    sections={home.data.sections}
-    profile={profile}
-    sake={sake}
-    pages={pages}
-    sakeArea={{ title: site.data.sakeTitle, cover: site.data.sakeCover }}
-  />
-</BaseLayout>
+<HomeView />

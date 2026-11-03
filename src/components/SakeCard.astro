@@ -1,5 +1,6 @@
 ---
 import { sakeUrl, transitionName, type PublishedSake } from '../lib/content';
+import { asLocale, pick } from '../lib/i18n';
 import { Image } from 'astro:assets';
 import Rating from './Rating.astro';
 
@@ -11,27 +12,31 @@ interface Props {
 }
 
 const { entry, view = 'grid', order } = Astro.props;
-const { name, brewery, type, image, rating, intro } = entry.data;
+const locale = asLocale(Astro.currentLocale);
+const { brewery, type, image, rating } = entry.data;
+const name = pick(locale, entry.data.name, entry.data.nameEn);
+const intro = pick(locale, entry.data.intro, entry.data.introEn);
+const href = sakeUrl(entry, locale);
 ---
 
 <article
   class:list={['card', view]}
-  data-name={name.toLowerCase()}
+  data-name={(name.text ?? '').toLowerCase()}
   data-brewery={(brewery ?? '').toLowerCase()}
   data-type={type ?? ''}
   data-rating={rating}
   data-order={order}
   data-vt={transitionName('sake', entry.id)}
 >
-  <a class="photo" href={sakeUrl(entry)} tabindex="-1" aria-hidden="true">
+  <a class="photo" href={href} tabindex="-1" aria-hidden="true">
     <Image src={image} alt="" width={view === 'list' ? 240 : 480} />
   </a>
   <div class="body">
     {type && <p class="type">{type}</p>}
-    <h3><a href={sakeUrl(entry)}>{name}</a></h3>
+    <h3 lang={name.lang}><a href={href}>{name.text}</a></h3>
     {brewery && <p class="muted brewery">{brewery}</p>}
     {rating !== undefined && <Rating value={rating} />}
-    {intro && <p class="intro">{intro}</p>}
+    {intro.text && <p class="intro" lang={intro.lang}>{intro.text}</p>}
   </div>
 </article>
 

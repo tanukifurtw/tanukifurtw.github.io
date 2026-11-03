@@ -4,28 +4,42 @@ import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getPages, getSite, resolveLink, type ResolvedLink } from '../lib/content';
+import { asLocale, basePath, DEFAULT_LOCALE, LOCALE_INFO, LOCALES, localePath, pick } from '../lib/i18n';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
   image?: ImageMetadata;
+  /** For pages without other-language versions (404). */
+  noAlternates?: boolean;
 }
 
 const site = await getSite();
-const { theme, language } = site.data;
-const pageTitle = Astro.props.title ? `${Astro.props.title} · ${site.data.title}` : site.data.title;
-const description = Astro.props.description ?? site.data.description ?? '';
+const { theme } = site.data;
+const locale = asLocale(Astro.currentLocale);
+const { lang } = LOCALE_INFO[locale];
+const siteTitle = pick(locale, site.data.title, site.data.titleEn).text ?? site.data.title;
+const pageTitle = Astro.props.title ? `${Astro.props.title} · ${siteTitle}` : siteTitle;
+const description = Astro.props.description ?? pick(locale, site.data.description, site.data.descriptionEn).text ?? '';
 
-// Fonts per site language, so Traditional Chinese and Japanese text get native glyph shapes.
-// "sans" uses the visitor's system fonts and loads nothing; the others load one Google font.
+// The same page in every language. Addresses mirror each other (/about/ <-> /en/about/), so the switcher and
+// hreflang links can be derived from the current path. The 404 page has no equivalents.
+const base = basePath(Astro.url.pathname);
+const alternates = Astro.props.noAlternates
+  ? []
+  : LOCALES.map((l) => ({ locale: l, href: localePath(l, base), lang: LOCALE_INFO[l].lang, name: LOCALE_INFO[l].name }));
+
+// Fonts per page language, so Traditional Chinese text gets native glyph shapes. English pages keep Chinese
+// fallbacks for any untranslated text. "sans" uses system fonts; the others load one Google font.
+const fontLanguage = locale === 'en' ? 'en' : 'zh-Hant';
 const sansStacks = {
-  en: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+  en: "system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif",
   'zh-Hant': "system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif",
   ja: "system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif",
 };
 type WebFont = { load: string; family: string };
-const webFonts: Record<typeof language, Partial<Record<typeof theme.font, WebFont>>> = {
+const webFonts: Record<keyof typeof sansStacks, Partial<Record<typeof theme.font, WebFont>>> = {
   en: {
     serif: { load: 'Noto+Serif:wght@400;700', family: "'Noto Serif', Georgia, serif" },
     rounded: { load: 'Zen+Maru+Gothic:wght@400;700', family: "'Zen Maru Gothic'" },
@@ -42,8 +56,8 @@ const webFonts: Record<typeof language, Partial<Record<typeof theme.font, WebFon
     mincho: { load: 'Shippori+Mincho:wght@400;700', family: "'Shippori Mincho', 'Hiragino Mincho ProN', serif" },
   },
 };
-const sans = sansStacks[language];
-const webFont = webFonts[language][theme.font];
+const sans = sansStacks[fontLanguage];
+const webFont = webFonts[fontLanguage][theme.font];
 const fontStack = webFont ? `${webFont.family}, ${sans}` : sans;
 
 const rootStyle = Object.entries({
@@ -59,7 +73,7 @@ const rootStyle = Object.entries({
 // Top menu: exactly the owner's list after Home (an empty list means Home only). Drafts and deleted pages drop out.
 const pages = await getPages();
 const menu = site.data.nav
-  .map((item) => resolveLink(item, pages, { title: site.data.sakeTitle }))
+  .map((item) => resolveLink(item, pages, { title: site.data.sakeTitle, titleEn: site.data.sakeTitleEn }, locale))
   .filter((l): l is ResolvedLink => !!l);
 
 // Cross-document page transitions. Browsers without support, and visitors who prefer less motion, navigate normally.
@@ -73,7 +87,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 <!doctype html>
 <html
-  lang={language}
+  lang={lang}
   data-theme={theme.preset === 'custom' ? 'washi' : theme.preset}
   data-font={theme.font}
   data-corners={theme.corners}
@@ -87,6 +101,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <title>{pageTitle}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
+    {
+      alternates.map((a) => (
+        <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site).href} />
+      ))
+    }
+    {
+      alternates.length > 0 && (
+        <link rel="alternate" hreflang="x-default" href={new URL(localePath(DEFAULT_LOCALE, base), Astro.site).href} />
+      )
+    }
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
@@ -133,10 +157,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </script>
       )
     }
-    <Header title={site.data.title} links={menu} />
+    <Header title={siteTitle} links={menu} alternates={alternates} />
     <main>
       <slot />
     </main>
-    <Footer title={site.data.title} />
+    <Footer title={siteTitle} />
   </body>
 </html>

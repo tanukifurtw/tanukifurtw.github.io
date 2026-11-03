@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ResolvedLink } from '../lib/content';
-import { getUi } from '../lib/i18n';
+import { asLocale, uiFor } from '../lib/i18n';
 
 interface Props {
   link: ResolvedLink;
@@ -9,8 +9,8 @@ interface Props {
 }
 
 const { link, variant = 'grid' } = Astro.props;
-const { href, title, summary, image, external, transition } = link;
-const ui = await getUi();
+const { href, title, lang, summary, image, external, transition } = link;
+const ui = uiFor(asLocale(Astro.currentLocale));
 const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
 ---
 
@@ -25,7 +25,7 @@ const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
       </div>
     )
   }
-  <div class="body">
+  <div class="body" lang={lang}>
     <h3>
       <a href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
         {title}

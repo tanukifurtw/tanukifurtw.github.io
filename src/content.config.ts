@@ -14,6 +14,8 @@ const optList = <T extends z.ZodType>(schema: T) =>
     z.array(schema),
   );
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+// English twin of a text field (heading -> headingEn). Blank means "not translated": the original is shown.
+const en = opt(z.string());
 // Checkbox fields: unticked can be saved as false, "" or left out.
 const flag = z.preprocess(blank, z.boolean().default(false));
 
@@ -46,6 +48,10 @@ const sake = defineCollection({
         // Blank dates fall back to the filename's yyyy-mm-dd prefix (see lib/content.ts).
         date: opt(z.coerce.date()),
         intro: opt(z.string()),
+        nameEn: en,
+        introEn: en,
+        // English review (Markdown). The original review is the entry body.
+        reviewEn: en,
         featured: flag,
         // Drafts are kept in the CMS but left off the site.
         draft: flag,
@@ -57,8 +63,10 @@ const sake = defineCollection({
 const socialLink = z.object({
   platform: z.preprocess(blank, z.enum(SOCIAL_PLATFORMS).default('auto')),
   label: opt(z.string()),
+  labelEn: en,
   url: z.string(),
   description: opt(z.string()),
+  descriptionEn: en,
 });
 
 const profile = defineCollection({
@@ -66,7 +74,11 @@ const profile = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string(),
+      nameEn: en,
       tagline: opt(z.string()),
+      taglineEn: en,
+      // English bio (Markdown). The original bio is the file body.
+      bioEn: en,
       avatar: opt(image()),
       cover: opt(image()),
       socials: optList(socialLink),
@@ -82,6 +94,7 @@ const navItem = z.object({
   kind: linkKind,
   page: opt(z.string()),
   label: opt(z.string()),
+  labelEn: en,
   url: opt(z.string()),
 });
 
@@ -89,11 +102,12 @@ const navItem = z.object({
 const sections = (image: ImageFunction) =>
   optList(
     z.discriminatedUnion('type', [
-      z.object({ type: z.literal('about'), hidden: flag, heading: opt(z.string()) }),
+      z.object({ type: z.literal('about'), hidden: flag, heading: opt(z.string()), headingEn: en }),
       z.object({
         type: z.literal('cards'),
         hidden: flag,
         heading: opt(z.string()),
+        headingEn: en,
         // grid: equal cards. feature: first card large. list: compact rows.
         layout: z.preprocess(blank, z.enum(['grid', 'feature', 'list']).default('grid')),
         items: optList(
@@ -101,7 +115,9 @@ const sections = (image: ImageFunction) =>
             kind: linkKind,
             page: opt(z.string()),
             title: opt(z.string()),
+            titleEn: en,
             summary: opt(z.string()),
+            summaryEn: en,
             url: opt(z.string()),
             image: opt(image()),
           }),
@@ -111,40 +127,50 @@ const sections = (image: ImageFunction) =>
         type: z.literal('featured'),
         hidden: flag,
         heading: opt(z.string()),
+        headingEn: en,
         limit: opt(z.coerce.number().int().min(1)),
       }),
       z.object({
         type: z.literal('latest'),
         hidden: flag,
         heading: opt(z.string()),
+        headingEn: en,
         limit: opt(z.coerce.number().int().min(1)),
       }),
       z.object({
         type: z.literal('text'),
         hidden: flag,
         heading: opt(z.string()),
+        headingEn: en,
         body: opt(z.string()),
+        bodyEn: en,
         align,
       }),
       z.object({
         type: z.literal('imageText'),
         hidden: flag,
         heading: opt(z.string()),
+        headingEn: en,
         image: opt(image()),
         body: opt(z.string()),
+        bodyEn: en,
         imageSide: opt(z.enum(['left', 'right'])),
       }),
       z.object({
         type: z.literal('accordion'),
         hidden: flag,
         heading: opt(z.string()),
-        items: optList(z.object({ title: z.string(), body: opt(z.string()) })),
+        headingEn: en,
+        items: optList(z.object({ title: z.string(), titleEn: en, body: opt(z.string()), bodyEn: en })),
       }),
       z.object({
         type: z.literal('gallery'),
         hidden: flag,
         heading: opt(z.string()),
-        photos: optList(z.object({ image: image(), alt: opt(z.string()), caption: opt(z.string()) })),
+        headingEn: en,
+        photos: optList(
+          z.object({ image: image(), alt: opt(z.string()), altEn: en, caption: opt(z.string()), captionEn: en }),
+        ),
         // Galleries saved before photos had descriptions.
         images: optList(image()),
       }),
@@ -152,10 +178,13 @@ const sections = (image: ImageFunction) =>
         type: z.literal('quote'),
         hidden: flag,
         text: opt(z.string()),
+        textEn: en,
         author: opt(z.string()),
+        authorEn: en,
       }),
       z.object({
         type: z.literal('links'), hidden: flag, heading: opt(z.string()),
+        headingEn: en,
         layout: z.preprocess(blank, z.enum(['buttons', 'cards', 'list']).default('buttons')),
       }),
       z.object({ type: z.literal('divider'), hidden: flag, size: opt(z.enum(['small', 'large'])) }),
@@ -184,7 +213,10 @@ const pages = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // A page counts as translated once titleEn is filled; until then English visitors see a notice.
+      titleEn: en,
       summary: opt(z.string()),
+      summaryEn: en,
       cover: opt(image()),
       draft: flag,
       sections: sections(image),
@@ -196,14 +228,19 @@ const site = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      titleEn: en,
       description: opt(z.string()),
-      // Sets the page language, which picks fonts and line breaking that suit it.
-      language: z.preprocess(blank, z.enum(['en', 'zh-Hant', 'ja']).default('en')),
+      descriptionEn: en,
+      // Site languages are fixed in src/lib/i18n.ts (Traditional Chinese at /, English at /en/).
+      // Older settings files may still carry a language field; it is ignored.
+      language: opt(z.string()),
       nav: optList(navItem),
       sakeTitle: opt(z.string()),
+      sakeTitleEn: en,
       // Banner on the sake page; also the default image for Sake cards, so the card can morph into it.
       sakeCover: opt(image()),
       sakeIntro: opt(z.string()),
+      sakeIntroEn: en,
       theme: z.preprocess(
         (v) => v ?? {},
         z.object({
