@@ -7,31 +7,39 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Nothing gets write access by default; only the deploy job below may publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Queue overlapping deploys (e.g. several quick CMS saves) instead of cancelling or colliding.
 concurrency:
   group: pages
   cancel-in-progress: false
 
+# Actions are pinned to full commit hashes (the version is in the comment), so a moved or
+# compromised tag can't change what runs. Update them deliberately, hash and comment together.
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: withastro/action@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6.1.4
         with:
           node-version: 24
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

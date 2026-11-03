@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { safeHref } from './url';
 // Brand icons from Simple Icons (CC0), bundled at build time: visitors' browsers never contact the platforms.
 import {
   siBilibili,
@@ -158,9 +159,10 @@ export interface SocialLink {
 
 /** Infer branding locally. No platform embeds, API calls or tracking scripts. */
 export function resolveSocial(link: SocialLink) {
-  let url: URL;
-  try { url = new URL(link.url.trim()); } catch { return undefined; }
-  if (!['https:', 'http:', 'mailto:'].includes(url.protocol)) return undefined;
+  // Same rules as every other typed link (lib/url.ts); social links must also be full addresses.
+  const safe = safeHref(link.url);
+  if (!safe || !/^(https?|mailto):/i.test(safe)) return undefined;
+  const url = new URL(safe);
   const host = url.hostname.toLowerCase().replace(/^www\./, '');
   const isHost = (domain: string) => host === domain || host.endsWith(`.${domain}`);
   const inferred: Exclude<SocialPlatform, 'auto'> =
