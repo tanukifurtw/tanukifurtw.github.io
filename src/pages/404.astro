@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Not found">
+  <section class="section container center">
+    <h1>This bottle is empty</h1>
+    <p class="muted">The page you were looking for doesn't exist, or the entry was moved back to draft.</p>
+    <p><a class="btn btn-primary" href="/">Back home</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .center {
+    text-align: center;
+    padding-block: var(--space);
+  }
+</style>

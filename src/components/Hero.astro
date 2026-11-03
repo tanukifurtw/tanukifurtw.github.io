@@ -1,0 +1,104 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import SocialLinks from './SocialLinks.astro';
+
+interface Props {
+  profile: CollectionEntry<'profile'>;
+  layout: 'centered' | 'split' | 'banner' | 'minimal';
+  showSocials: boolean;
+}
+
+const { profile, layout, showSocials } = Astro.props;
+const { name, tagline, avatar, cover, socials } = profile.data;
+const showAvatar = avatar && layout !== 'minimal';
+const align = layout === 'split' || layout === 'minimal' ? 'left' : 'center';
+---
+
+<section class:list={['hero', layout]}>
+  {
+    layout === 'banner' && cover && (
+      <div class="cover">
+        <Image src={cover} alt="" width={1600} layout="full-width" priority />
+      </div>
+    )
+  }
+  <div class="container inner">
+    {showAvatar && <Image class="avatar" src={avatar} alt={name} width={320} priority />}
+    <div class="text">
+      <h1>{name}</h1>
+      {tagline && <p class="tagline">{tagline}</p>}
+      {showSocials && <SocialLinks links={socials} align={align} />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: var(--space) calc(var(--space) / 2);
+  }
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+  }
+  .avatar {
+    width: clamp(120px, 22vw, 180px);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  :global([data-corners='square']) .avatar {
+    border-radius: 0;
+  }
+  .tagline {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .split .inner {
+    flex-direction: row;
+    text-align: left;
+    gap: clamp(24px, 5vw, 56px);
+  }
+  @media (max-width: 600px) {
+    .split .inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .minimal .inner {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .minimal h1 {
+    font-size: clamp(2.4rem, 7vw, 4rem);
+  }
+
+  .banner {
+    padding-top: 0;
+  }
+  .cover {
+    height: clamp(180px, 32vw, 380px);
+    overflow: hidden;
+    background: var(--accent-soft);
+  }
+  .cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .banner .avatar {
+    margin-top: calc(clamp(120px, 22vw, 180px) / -2);
+    position: relative;
+  }
+  .banner .inner:not(:has(.avatar)) {
+    padding-top: calc(var(--space) / 2);
+  }
+</style>

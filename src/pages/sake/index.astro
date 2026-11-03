@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SakeCard from '../../components/SakeCard.astro';
+import { getSake, getSite } from '../../lib/content';
+
+const [site, sake] = await Promise.all([getSite(), getSake()]);
+const { sakeTitle = 'Sake', sakeIntro, sakeView } = site.data;
+const types = [...new Set(sake.map((s) => s.data.type).filter(Boolean))].sort();
+const plural = (n: number) => `${n} ${n === 1 ? 'bottle' : 'bottles'}`;
+---
+
+<BaseLayout title={sakeTitle} description={sakeIntro}>
+  <section class="section container">
+    <h1>{sakeTitle}</h1>
+    {sakeIntro && <p class="muted intro">{sakeIntro}</p>}
+
+    {
+      sake.length === 0 ? (
+        <p class="empty">No sake yet. The first bottle is on its way.</p>
+      ) : (
+        <>
+          <form class="filters" role="search" onsubmit="return false">
+            <label class="search">
+              <span class="sr-only">Search</span>
+              <input id="q" type="search" placeholder="Search name or brewery" autocomplete="off" />
+            </label>
+            {types.length > 1 && (
+              <label>
+                <span class="sr-only">Type</span>
+                <select id="type">
+                  <option value="">All types</option>
+                  {types.map((t) => (
+                    <option value={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              <span class="sr-only">Sort</span>
+              <select id="sort">
+                <option value="date">Newest first</option>
+                <option value="rating">Highest rated</option>
+                <option value="name">Name A–Z</option>
+              </select>
+            </label>
+            <p class="muted count" id="count" aria-live="polite">
+              {plural(sake.length)}
+            </p>
+          </form>
+
+          <div id="list" class:list={[sakeView === 'grid' ? 'card-grid' : 'stack']}>
+            {sake.map((entry, i) => (
+              <SakeCard entry={entry} view={sakeView} order={i} />
+            ))}
+          </div>
+          <p class="empty" id="none" hidden>
+            Nothing matches that search.
+          </p>
+        </>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>('#q');
+  const type = document.querySelector<HTMLSelectElement>('#type');
+  const sort = document.querySelector<HTMLSelectElement>('#sort');
+  const list = document.querySelector<HTMLElement>('#list');
+  const cards = [...document.querySelectorAll<HTMLElement>('#list > article')];
+  const count = document.querySelector('#count');
+  const none = document.querySelector<HTMLElement>('#none');
+
+  // Cards are rendered newest first; data-order keeps that as the "date" order.
+  const sorters: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+    date: (a, b) => Number(a.dataset.order) - Number(b.dataset.order),
+    rating: (a, b) => Number(b.dataset.rating || 0) - Number(a.dataset.rating || 0) || sorters.date(a, b),
+    name: (a, b) => (a.dataset.name ?? '').localeCompare(b.dataset.name ?? ''),
+  };
+
+  function apply() {
+    const term = (q?.value ?? '').trim().toLowerCase();
+    const t = type?.value ?? '';
+    let shown = 0;
+    for (const card of cards) {
+      const { name = '', brewery = '', type: cardType = '' } = card.dataset;
+      const match = (!term || name.includes(term) || brewery.includes(term)) && (!t || cardType === t);
+      card.hidden = !match;
+      if (match) shown++;
+    }
+    list?.append(...[...cards].sort(sorters[sort?.value ?? 'date']));
+    if (count) count.textContent = `${shown} ${shown === 1 ? 'bottle' : 'bottles'}`;
+    if (none) none.hidden = shown > 0;
+  }
+
+  q?.addEventListener('input', apply);
+  type?.addEventListener('change', apply);
+  sort?.addEventListener('change', apply);
+</script>
+
+<style>
+  .intro {
+    font-size: 1.15rem;
+    max-width: 60ch;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 28px 0 24px;
+  }
+  .search {
+    flex: 1 1 240px;
+  }
+  .filters label:not(.search) {
+    flex: 1 1 150px;
+    max-width: 220px;
+  }
+  input,
+  select {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    padding: 10px 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-btn);
+  }
+  .count {
+    margin: 0 0 0 auto;
+    font-size: 0.9rem;
+  }
+  .stack {
+    display: grid;
+    gap: 14px;
+  }
+  .empty {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--muted);
+  }
+  [hidden] {
+    display: none !important;
+  }
+</style>

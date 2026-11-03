@@ -1,0 +1,284 @@
+# Pages CMS configuration (https://pagescms.org/docs/configuration/).
+# Keep in sync with src/content.config.ts: field names, select values and required flags must match.
+
+media:
+  input: src/assets/images
+  # Content files live two folders below src/, so this relative path lets Astro find and optimize uploads.
+  output: ../../assets/images
+  rename: safe
+  extensions: [jpg, jpeg, png, webp, gif, avif]
+
+components:
+  hidden:
+    type: boolean
+    label: Hide this section
+    description: Keeps the section here but leaves it off the site until you untick this.
+
+content:
+  - name: sake
+    label: Sake
+    type: collection
+    path: src/content/sake
+    format: yaml-frontmatter
+    filename:
+      template: "{year}-{month}-{day}-{primary}.md"
+      # Shown only when creating, so a Japanese name can get a romaji filename. It becomes the page URL.
+      field: create
+    view:
+      primary: name
+      fields: [name, brewery, type, rating, date, draft]
+      sort: [date, name, rating]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: brewery
+        label: Brewery
+        type: string
+      - name: type
+        label: Sake type
+        type: select
+        options:
+          values: [Junmai, Junmai Ginjo, Junmai Daiginjo, Honjozo, Ginjo, Daiginjo, Futsushu, Nigori, Sparkling, Koshu, Other]
+      - name: image
+        label: Main photo
+        description: Entries without a main photo stay hidden from the site, like drafts.
+        type: image
+      - name: gallery
+        label: More photos
+        type: image
+        options:
+          multiple: true
+      - name: rating
+        label: Rating
+        type: select
+        options:
+          values: ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"]
+      - name: date
+        label: Date tasted
+        description: Leave blank to use the date the entry was created.
+        type: date
+      - name: intro
+        label: One-line intro
+        description: Shown on the sake card.
+        type: string
+      - name: draft
+        label: Draft (hide from site)
+        description: Tick while you are still writing. Drafts are saved but not shown on the site.
+        type: boolean
+      - name: featured
+        label: Show on homepage
+        description: Appears in the homepage "Featured" section.
+        type: boolean
+      - name: body
+        label: Personal review
+        type: rich-text
+        options:
+          format: markdown
+
+  - name: profile
+    label: Profile
+    type: file
+    path: src/content/settings/profile.md
+    format: yaml-frontmatter
+    fields:
+      - name: name
+        label: Display name
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        type: string
+      - name: avatar
+        label: Profile photo
+        type: image
+      - name: cover
+        label: Cover photo
+        description: Used by the "Banner" homepage layout.
+        type: image
+      - name: socials
+        label: Social links
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: Link
+            type: string
+            required: true
+      - name: body
+        label: Bio
+        type: rich-text
+        options:
+          format: markdown
+
+  - name: home
+    label: Homepage layout
+    type: file
+    path: src/content/settings/home.md
+    format: yaml-frontmatter
+    fields:
+      - name: hero
+        label: Top of page
+        type: object
+        fields:
+          - name: layout
+            label: Layout
+            description: "Centered: photo above name. Split: photo beside name. Banner: cover photo behind. Minimal: text only."
+            type: select
+            options:
+              values: [centered, split, banner, minimal]
+          - name: showSocials
+            label: Show social links at the top
+            type: boolean
+      - name: sections
+        label: Sections
+        description: Add, remove and reorder the sections below the top of the page. Hide a section to keep it without showing it.
+        type: block
+        blockKey: type
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{type}: {heading}"
+        blocks:
+          - name: about
+            label: About me (shows your bio)
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: heading, label: Heading, type: string }
+          - name: featured
+            label: Featured sake
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: heading, label: Heading, type: string }
+              - { name: limit, label: How many to show, type: number, options: { min: 1 } }
+          - name: latest
+            label: Latest sake
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: heading, label: Heading, type: string }
+              - { name: limit, label: How many to show, type: number, options: { min: 1 } }
+          - name: text
+            label: Text
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: heading, label: Heading, type: string }
+              - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+              - { name: align, label: Alignment, type: select, options: { values: [left, center] } }
+          - name: imageText
+            label: Image and text
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: heading, label: Heading, type: string }
+              - { name: image, label: Image, type: image }
+              - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+              - { name: imageSide, label: Image side, type: select, options: { values: [left, right] } }
+          - name: gallery
+            label: Photo gallery
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: heading, label: Heading, type: string }
+              - { name: images, label: Photos, type: image, options: { multiple: true } }
+          - name: quote
+            label: Quote
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: text, label: Quote, type: text }
+              - { name: author, label: Who said it, type: string }
+          - name: links
+            label: Social links
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: heading, label: Heading, type: string }
+          - name: divider
+            label: Divider
+            fields:
+              - { name: hidden, component: hidden }
+              - { name: size, label: Spacing, type: select, options: { values: [small, large] } }
+
+  - name: site
+    label: Site settings and colors
+    type: file
+    path: src/content/settings/site.md
+    format: yaml-frontmatter
+    fields:
+      - name: title
+        label: Site title
+        type: string
+        required: true
+      - name: description
+        label: Site description
+        description: Shown in search results and link previews.
+        type: text
+      - name: sakeTitle
+        label: Sake page heading
+        type: string
+      - name: sakeIntro
+        label: Sake page intro
+        type: text
+      - name: sakeView
+        label: Sake page layout
+        type: select
+        options:
+          values: [grid, list]
+      - name: theme
+        label: Look and feel
+        type: object
+        fields:
+          - name: preset
+            label: Color theme
+            description: "washi: warm paper. sakura: soft pink. sumi: dark. matcha: green. ai: indigo. custom: use the colors below (blank ones fall back to washi)."
+            type: select
+            options:
+              values: [washi, sakura, sumi, matcha, ai, custom]
+          - name: background
+            label: "Custom: background color"
+            description: "Hex code like #f7f2e8. Only used with the custom theme."
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #f7f2e8"
+          - name: surface
+            label: "Custom: card color"
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #ffffff"
+          - name: text
+            label: "Custom: text color"
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #2b2522"
+          - name: accent
+            label: "Custom: accent color"
+            description: Links, buttons and stars. Button text is white, so choose a fairly dark color.
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #c2453b"
+          - name: font
+            label: Font
+            type: select
+            options:
+              values: [sans, serif, rounded, mincho]
+          - name: corners
+            label: Corner style
+            type: select
+            options:
+              values: [rounded, square, pill]
+          - name: width
+            label: Page width
+            type: select
+            options:
+              values: [narrow, normal, wide]

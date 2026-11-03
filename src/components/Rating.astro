@@ -1,0 +1,44 @@
+---
+interface Props {
+  value: number;
+  size?: 'sm' | 'md';
+}
+
+const { value, size = 'sm' } = Astro.props;
+const pct = (Math.max(0, Math.min(5, value)) / 5) * 100;
+---
+
+<span class:list={['rating', size]} role="img" aria-label={`Rated ${value} out of 5`}>
+  <span class="stars" aria-hidden="true">
+    ★★★★★<span class="fill" style={`width:${pct}%`}>★★★★★</span>
+  </span>
+  <span class="num" aria-hidden="true">{value}</span>
+</span>
+
+<style>
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
+  }
+  .stars {
+    position: relative;
+    color: var(--border);
+    letter-spacing: 2px;
+  }
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--accent);
+  }
+  .num {
+    font-size: 0.85em;
+    color: var(--muted);
+  }
+  .md {
+    font-size: 1.35rem;
+  }
+</style>

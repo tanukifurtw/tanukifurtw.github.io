@@ -1,0 +1,37 @@
+---
+interface Props {
+  links: { label: string; url: string }[];
+  align?: 'left' | 'center';
+}
+
+const { links, align = 'left' } = Astro.props;
+const isExternal = (url: string) => /^https?:/i.test(url);
+---
+
+{
+  links.length > 0 && (
+    <ul class:list={['socials', align]}>
+      {links.map((l) => (
+        <li>
+          <a class="btn" href={l.url} {...(isExternal(l.url) ? { target: '_blank', rel: 'noopener me' } : {})}>
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .socials {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .center {
+    justify-content: center;
+  }
+</style>
