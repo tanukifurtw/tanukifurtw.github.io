@@ -44,7 +44,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
           <SectionFrame style={s.style} width="narrow">
             {heading}
             {englishBio ? (
-              <div class="prose" set:html={md(englishBio)} />
+              <div class="prose" set:html={md(englishBio, locale)} />
             ) : (
               <div class="prose" lang={fallbackLang}>
                 <Bio />
@@ -89,7 +89,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
         return (
           <SectionFrame style={s.style} width="narrow" align={s.align ?? 'left'}>
             {heading}
-            <div class="prose" lang={body.lang} set:html={md(body.text)} />
+            <div class="prose" lang={body.lang} set:html={md(body.text, locale)} />
           </SectionFrame>
         );
       }
@@ -100,7 +100,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
           return (
             <SectionFrame style={s.style} width="narrow">
               {heading}
-              <div class="prose" lang={body.lang} set:html={md(body.text)} />
+              <div class="prose" lang={body.lang} set:html={md(body.text, locale)} />
             </SectionFrame>
           );
         }
@@ -110,7 +110,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
               <Image src={s.image} alt={h.text ?? ''} width={s.style.width === 'full' || s.style.width === 'wide' ? 1200 : 720} />
               <div>
                 {heading}
-                <div class="prose" lang={body.lang} set:html={md(body.text)} />
+                <div class="prose" lang={body.lang} set:html={md(body.text, locale)} />
               </div>
             </div>
           </SectionFrame>
@@ -131,7 +131,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
                       <span lang={title.lang}>{title.text}</span>
                       <span class="chevron" aria-hidden="true" />
                     </summary>
-                    <div class="prose answer" lang={body.lang} set:html={md(body.text)} />
+                    <div class="prose answer" lang={body.lang} set:html={md(body.text, locale)} />
                   </details>
                 );
               })}

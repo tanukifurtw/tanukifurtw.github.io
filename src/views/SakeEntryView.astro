@@ -8,6 +8,7 @@ import Rating from '../components/Rating.astro';
 import { formatDate, md, transitionName, type PublishedSake } from '../lib/content';
 import UntranslatedNotice from '../components/UntranslatedNotice.astro';
 import { asLocale, DEFAULT_LOCALE, localePath, pick, uiFor } from '../lib/i18n';
+import { sakeStatus } from '../lib/translation';
 
 interface Props {
   entry: PublishedSake;
@@ -21,7 +22,6 @@ const name = pick(locale, entry.data.name, entry.data.nameEn);
 const intro = pick(locale, entry.data.intro, entry.data.introEn);
 // The English review is front-matter Markdown; the original review is the entry body.
 const englishReview = locale !== DEFAULT_LOCALE ? entry.data.reviewEn?.trim() : undefined;
-const untranslated = locale !== DEFAULT_LOCALE && !entry.data.nameEn && !englishReview;
 const { Content } = await render(entry);
 
 const details = [
@@ -43,7 +43,7 @@ const photos = await Promise.all(
 >
   <article class="section container">
     <a class="back" href={localePath(locale, '/sake/')}>{ui.allSake}</a>
-    {untranslated && <UntranslatedNotice />}
+    <UntranslatedNotice status={sakeStatus(entry)} />
     <div class="top">
       <Image
         class="main"
@@ -75,7 +75,7 @@ const photos = await Promise.all(
 
     {
       englishReview ? (
-        <div class="prose review" set:html={md(englishReview)} />
+        <div class="prose review" set:html={md(englishReview, locale)} />
       ) : (
         <div class="prose review" lang={locale !== DEFAULT_LOCALE ? 'zh-Hant-TW' : undefined}>
           <Content />

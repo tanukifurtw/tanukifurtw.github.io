@@ -1,13 +1,13 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import PageView from '../views/PageView.astro';
-import { getPages } from '../lib/content';
+import { getPages, pageSlug } from '../lib/content';
 
-// Owner pages at /<filename>/. Only published pages with an allowed name get an address,
-// so a page switched to draft disappears on the next deploy.
+// Owner pages at /<filename>/ (reserved names get "<name>-page", see lib/content.ts). Only published pages get an
+// address, so a page switched to draft disappears on the next deploy.
 export const getStaticPaths = (async () => {
   const pages = await getPages();
-  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+  return pages.map((page) => ({ params: { slug: pageSlug(page) }, props: { page } }));
 }) satisfies GetStaticPaths;
 ---
 

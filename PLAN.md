@@ -43,13 +43,14 @@ The site is bilingual: **Traditional Chinese is the main language at the root, E
 **Behaviour:**
 
 - A blank English field shows the Chinese original, marked `lang="zh-Hant-TW"` so screen readers and fonts treat it correctly.
-- A page without `titleEn`, or a sake entry without `nameEn` and `reviewEn`, shows a note on its English address that it hasn't been translated yet. Every page still exists at `/en/...`, so the switcher always has a target.
+- The English notice reflects how much of the text is translated (`src/lib/translation.ts`). It counts every original text field on the page that has content, and whether its English twin is filled: title, summary, section headings and text, accordion items, card wording, photo descriptions and captions, quotes, the bio and tagline (homepage), and the intro and review (sake). No twins filled: "not translated yet". Some filled: "parts of this page are shown in the original language". All filled: no notice. Names (person, site, bottle) are left out because they are often the same in both languages. Every page still exists at `/en/...`, so the switcher always has a target.
+- Links typed by hand to this site (card and menu links of type "link", and links inside rich text) follow the page language: on English pages `/example/` becomes `/en/example/`. Other sites, mail links, same-page anchors, addresses already under `/en/`, and files such as `/favicon.svg` are left alone.
 - The header language switcher (中文 / English) links to the same page in the other language.
 - `/` is a real homepage with no redirect. Visitors aren't redirected by browser language.
 - `<html lang>`, fonts and interface labels follow the address. English pages keep Traditional Chinese font fallbacks for untranslated text.
 - Each page has `hreflang` alternates plus `x-default` (the Chinese version), and the sitemap pairs each address with its other-language version.
 - The 404 page shows both languages, because GitHub Pages serves one 404 file for every missing address.
-- Reserved page names now also include `zh-tw`, `en`, `ja` and `zh`.
+- Reserved page names now also include `zh-tw`, `en`, `ja` and `zh`. The CMS refuses a page title that would become one of them (a pattern on the title field, with an explanation). If one gets through anyway, for example a filename typed by hand, the page is published at `/<name>-page/` with a build warning instead of disappearing.
 
 **Implementation:**
 
@@ -137,7 +138,7 @@ Committed on `release/0.2.0` and pushed to GitHub; not merged into `main`, so no
 
 **What the owner can now do in Pages CMS:**
 
-- **Pages** (`src/content/pages/<filename>.md`, published at `/<filename>/`, e.g. `/example/`, `/about/`, `/gallery/`): title, summary, cover photo, draft, and the same section blocks as the homepage. The filename is set only on creation, so renaming a page never changes its address. Names that would clash with the site's own addresses are reserved (`sake`, `index`, `404`, `pages`, `_astro`, `favicon`, `robots`): a page with one of them is left off the site with a build warning instead of breaking the build. Only top-level files in `src/content/pages/` are pages, so every address is one segment.
+- **Pages** (`src/content/pages/<filename>.md`, published at `/<filename>/`, e.g. `/example/`, `/about/`, `/gallery/`): title, summary, cover photo, draft, and the same section blocks as the homepage. The filename is set only on creation, so renaming a page never changes its address. Names that would clash with the site's own addresses are reserved (`sake`, `index`, `404`, `pages`, `_astro`, `favicon`, `robots`): the CMS refuses such titles, and a page that still has one is published at `/<name>-page/` with a build warning (see "Two languages"). Only top-level files in `src/content/pages/` are pages, so every address is one segment.
 - **Cards section** with three layouts (grid, feature with a large first card, list). Each card links to a page (picked from a list), the sake area, or any web address. Card title, summary and image fall back to the page's own. Cards for draft or deleted pages, and links without an address, are skipped.
 - **Top menu** in Site settings, built from the same link types. Home always comes first; an empty menu shows only Home.
 - **Accordion section**: native `<details>`/`<summary>`, keyboard operable, with 52 px rows.

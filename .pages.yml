@@ -270,9 +270,12 @@ content:
     fields:
       - name: title
         label: Title
-        description: "When you create a page, its address is made from the filename, e.g. /about/ or /gallery/, and can't be changed later. These names are taken by the site and won't publish: sake, index, 404, pages."
+        description: "When you create a page, its address is made from the filename, e.g. /about/ or /gallery/, and can't be changed later. These names belong to the site and can't be used as a page title or filename: sake, index, 404, pages, en, zh, zh-tw, ja, favicon, robots."
         type: string
         required: true
+        pattern:
+          regex: "^(?!\\s*(?:[Ss][Aa][Kk][Ee]|[Ii][Nn][Dd][Ee][Xx]|404|[Pp][Aa][Gg][Ee][Ss]|_[Aa][Ss][Tt][Rr][Oo]|[Ff][Aa][Vv][Ii][Cc][Oo][Nn]|[Rr][Oo][Bb][Oo][Tt][Ss]|[Zz][Hh]-[Tt][Ww]|[Zz][Hh]|[Ee][Nn]|[Jj][Aa])\\s*$)[\\s\\S]+$"
+          message: "This title would become an address the site already uses (like /sake/ or /en/). Add a word, for example Sake notes."
       - name: titleEn
         label: Title (English)
         description: Fill this to publish the English version. Until then /en/ shows the original with a "not translated yet" note.

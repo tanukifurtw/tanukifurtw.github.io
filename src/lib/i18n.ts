@@ -17,6 +17,19 @@ export const asLocale = (value: string | undefined): Locale =>
 /** "/sake/" in a locale: unchanged for the main language, "/en/sake/" for English. */
 export const localePath = (locale: Locale, path: string) => (locale === DEFAULT_LOCALE ? path : `/${locale}${path}`);
 
+/**
+ * Moves a site-internal address the owner typed by hand ("/example/", "/sake/#top") into a locale, so manual links
+ * follow the page language the way picked pages do. Leaves alone: other sites, mail links, anchors on the same page,
+ * addresses already in a language (/en/...), and files such as images (anything with a file extension).
+ */
+export function localizeHref(locale: Locale, href: string) {
+  if (locale === DEFAULT_LOCALE || !href.startsWith('/') || href.startsWith('//')) return href;
+  const [path, rest = ''] = href.split(/(?=[?#])/, 2);
+  if (basePath(path) !== path) return href;
+  if (/\.[a-z0-9]+$/i.test(path.split('/').pop() ?? '')) return href;
+  return localePath(locale, path) + rest;
+}
+
 /** Strips a locale prefix: "/en/sake/" -> "/sake/". Addresses mirror each other, so this finds the equivalent page. */
 export const basePath = (pathname: string) => {
   for (const locale of LOCALES) {
@@ -66,6 +79,7 @@ const strings = {
     rated: 'Rated {n} out of 5',
     switchTo: 'Language',
     untranslated: 'This page has not been translated into English yet, so it is shown in the original language.',
+    partlyTranslated: 'Parts of this page have not been translated into English yet; they are shown in the original language.',
     notFoundTitle: 'Page not found',
     notFoundBody: "The page you were looking for doesn't exist, or it was moved back to draft.",
     by: ' by ',
@@ -99,6 +113,7 @@ const strings = {
     rated: '評分 {n} / 5',
     switchTo: '語言',
     untranslated: '此頁面尚未翻譯，以原文顯示。',
+    partlyTranslated: '此頁面部分內容尚未翻譯，以原文顯示。',
     notFoundTitle: '找不到頁面',
     notFoundBody: '你要找的頁面不存在，或已改回草稿。',
     by: '，',
@@ -132,6 +147,7 @@ const strings = {
     rated: '評価 {n} / 5',
     switchTo: '言語',
     untranslated: 'このページはまだ翻訳されていないため、原文で表示しています。',
+    partlyTranslated: 'このページの一部はまだ翻訳されていないため、原文で表示しています。',
     notFoundTitle: 'ページが見つかりません',
     notFoundBody: 'お探しのページは存在しないか、下書きに戻されました。',
     by: '・',

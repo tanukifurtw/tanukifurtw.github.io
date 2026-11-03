@@ -1,7 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { marked } from 'marked';
-import { DEFAULT_LOCALE, LOCALES, localePath, pick, type Locale } from './i18n';
+import { DEFAULT_LOCALE, LOCALES, localePath, localizeHref, pick, type Locale } from './i18n';
 
 export async function getSite() {
   const entry = await getEntry('site', 'site');
@@ -62,7 +62,9 @@ type PageEntry = CollectionEntry<'pages'>;
 
 /**
  * Page filenames that would clash with the site's own addresses (/sake/, /404/, language prefixes, built assets)
- * or that are kept for later use. A page with one of these names is left off the site instead of breaking the build.
+ * or that are kept for later use. The CMS refuses titles that become these names (pattern on the page title in
+ * .pages.yml). If one gets through anyway (e.g. a filename typed by hand), the page is published at "<name>-page"
+ * instead, so nothing disappears.
  */
 export const RESERVED_PAGE_NAMES = new Set([
   'sake',
@@ -77,24 +79,38 @@ export const RESERVED_PAGE_NAMES = new Set([
   'zh',
 ]);
 
+/** The address segment for a page: its filename, or "<name>-page" (then "-2", "-3"...) when the name is taken. */
+const slugs = new Map<string, string>();
 const warnedPages = new Set<string>();
-const hasAllowedName = (entry: PageEntry) => {
-  if (!RESERVED_PAGE_NAMES.has(entry.id)) return true;
-  if (!warnedPages.has(entry.id)) {
-    console.warn(`[pages] "${entry.id}" is a reserved address, so this page is hidden. Create it again with another name.`);
-    warnedPages.add(entry.id);
-  }
-  return false;
-};
 
-/** Published owner pages (drafts and reserved names excluded), in filename order. The single source for routes, cards and the menu. */
-export async function getPages(): Promise<PageEntry[]> {
-  return (await getCollection('pages', (entry) => !entry.data.draft && hasAllowedName(entry))).sort((a, b) =>
-    a.id.localeCompare(b.id),
-  );
+function assignSlugs(ids: string[]) {
+  const taken = new Set([...ids.filter((id) => !RESERVED_PAGE_NAMES.has(id)), ...RESERVED_PAGE_NAMES]);
+  for (const id of ids) {
+    if (!RESERVED_PAGE_NAMES.has(id)) {
+      slugs.set(id, id);
+      continue;
+    }
+    let slug = `${id}-page`;
+    for (let n = 2; taken.has(slug); n++) slug = `${id}-page-${n}`;
+    taken.add(slug);
+    slugs.set(id, slug);
+    if (!warnedPages.has(id)) {
+      console.warn(`[pages] "${id}" is a reserved address, so this page is published at /${slug}/ instead. Rename it in Pages CMS.`);
+      warnedPages.add(id);
+    }
+  }
 }
 
-export const pageUrl = (entry: PageEntry, locale: Locale = DEFAULT_LOCALE) => localePath(locale, `/${entry.id}/`);
+/** Published owner pages (drafts excluded), in filename order. The single source for routes, cards and the menu. */
+export async function getPages(): Promise<PageEntry[]> {
+  const pages = (await getCollection('pages', (entry) => !entry.data.draft)).sort((a, b) => a.id.localeCompare(b.id));
+  assignSlugs(pages.map((p) => p.id));
+  return pages;
+}
+
+export const pageSlug = (entry: PageEntry) => slugs.get(entry.id) ?? entry.id;
+
+export const pageUrl = (entry: PageEntry, locale: Locale = DEFAULT_LOCALE) => localePath(locale, `/${pageSlug(entry)}/`);
 
 /** A CSS-safe view-transition name shared by a card's image and the page it opens. */
 export const SAKE_AREA_TRANSITION = 'vt-sake-area';
@@ -165,7 +181,7 @@ export function resolveLink(
   if (item.kind === 'link') {
     if (!item.url) return undefined;
     return {
-      href: item.url,
+      href: localizeHref(locale, item.url),
       title: own.text ?? item.url,
       lang: own.lang ?? ownSummary.lang,
       summary: ownSummary.text,
@@ -188,8 +204,17 @@ export function resolveLink(
   };
 }
 
-/** Renders rich text stored in front matter (section text blocks). */
-export const md = (text: string | undefined) => (text ? (marked.parse(text, { async: false }) as string) : '');
+/**
+ * Renders rich text stored in front matter (section text, English bio and review). Links the owner typed to pages
+ * on this site are moved into the page's language, e.g. /example/ becomes /en/example/ on English pages.
+ */
+export const md = (text: string | undefined, locale: Locale = DEFAULT_LOCALE) =>
+  text
+    ? (marked.parse(text, { async: false }) as string).replace(
+        /href="([^"]*)"/g,
+        (_, href: string) => `href="${localizeHref(locale, href)}"`,
+      )
+    : '';
 
 export const formatDate = (d: Date, locale = 'en-GB') =>
   d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });

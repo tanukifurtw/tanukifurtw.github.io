@@ -1,11 +1,19 @@
 ---
-// Shown on translated addresses (e.g. /en/about/) whose content hasn't been translated yet.
-import { asLocale, uiFor } from '../lib/i18n';
+// Shown on translated addresses (e.g. /en/about/) when some or all of the page's own text has no English version.
+import { asLocale, DEFAULT_LOCALE, uiFor } from '../lib/i18n';
+import type { TranslationStatus } from '../lib/translation';
 
-const ui = uiFor(asLocale(Astro.currentLocale));
+interface Props {
+  status: TranslationStatus;
+}
+
+const locale = asLocale(Astro.currentLocale);
+const ui = uiFor(locale);
+const { status } = Astro.props;
+const show = locale !== DEFAULT_LOCALE && status !== 'full';
 ---
 
-<p class="notice" role="note">{ui.untranslated}</p>
+{show && <p class="notice" role="note">{status === 'none' ? ui.untranslated : ui.partlyTranslated}</p>}
 
 <style>
   .notice {

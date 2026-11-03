@@ -3,12 +3,24 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import Sections from '../components/Sections.astro';
+import UntranslatedNotice from '../components/UntranslatedNotice.astro';
 import { getHome, getPages, getProfile, getSake, getSite } from '../lib/content';
+import { asLocale, DEFAULT_LOCALE } from '../lib/i18n';
+import { homeStatus } from '../lib/translation';
 
 const [site, home, profile, sake, pages] = await Promise.all([getSite(), getHome(), getProfile(), getSake(), getPages()]);
+const status = homeStatus(home, profile);
+const showNotice = asLocale(Astro.currentLocale) !== DEFAULT_LOCALE && status !== 'full';
 ---
 
 <BaseLayout image={profile.data.cover ?? profile.data.avatar}>
+  {
+    showNotice && (
+      <div class="container home-notice">
+        <UntranslatedNotice status={status} />
+      </div>
+    )
+  }
   <Hero profile={profile} layout={home.data.hero.layout} showSocials={home.data.hero.showSocials} />
   <Sections
     sections={home.data.sections}
@@ -18,3 +30,9 @@ const [site, home, profile, sake, pages] = await Promise.all([getSite(), getHome
     sakeArea={{ title: site.data.sakeTitle, titleEn: site.data.sakeTitleEn, cover: site.data.sakeCover }}
   />
 </BaseLayout>
+
+<style>
+  .home-notice {
+    padding-top: 16px;
+  }
+</style>

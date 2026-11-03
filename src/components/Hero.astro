@@ -40,7 +40,7 @@ const { Content: Bio } = await render(profile);
       {
         layout === 'card' &&
           (englishBio ? (
-            <div class="prose bio" set:html={md(englishBio)} />
+            <div class="prose bio" set:html={md(englishBio, locale)} />
           ) : (
             <div class="prose bio" lang={locale !== DEFAULT_LOCALE ? LOCALE_INFO[DEFAULT_LOCALE].lang : undefined}>
               <Bio />
