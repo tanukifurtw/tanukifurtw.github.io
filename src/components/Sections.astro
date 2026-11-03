@@ -147,7 +147,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
         return (
           <section class="section container narrow">
             {s.heading && <h2>{s.heading}</h2>}
-            <SocialLinks links={profile.data.socials} />
+            <SocialLinks links={profile.data.socials} layout={s.layout} />
           </section>
         );
       case 'divider':

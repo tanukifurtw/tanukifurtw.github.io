@@ -127,10 +127,16 @@ components:
           - { name: text, label: Quote, type: text }
           - { name: author, label: Who said it, type: string }
       - name: links
-        label: Social links
+        label: Social links (buttons or cards)
         fields:
           - { name: hidden, component: hidden }
           - { name: heading, label: Heading, type: string }
+          - name: layout
+            label: Layout
+            description: Uses the links and order saved in Profile. Cards show platform badges and descriptions; list uses full-width rows.
+            type: select
+            options:
+              values: [buttons, cards, list]
       - name: featured
         label: Featured sake
         fields:
@@ -234,10 +240,20 @@ content:
             collapsed: true
             summary: "{label}"
         fields:
+          - name: platform
+            label: Platform
+            description: Choose a template, or use auto to recognize the platform from its link.
+            type: select
+            options:
+              values: [auto, x, youtube, instagram, twitch, discord, telegram, github, website]
           - name: label
-            label: Label
+            label: Display name
+            description: Optional. Leave blank to use the platform name, such as X or YouTube.
             type: string
-            required: true
+          - name: description
+            label: Short description
+            description: Optional handle or description shown in card and list layouts.
+            type: text
           - name: url
             label: Link
             type: string

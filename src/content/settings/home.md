@@ -12,4 +12,7 @@ sections:
       - kind: sake
         title: Sake journal
         summary: Every bottle I've tried, with notes and ratings.
+  - type: links
+    heading: Find me online
+    layout: cards
 ---

@@ -3,6 +3,7 @@
 import { defineCollection, type ImageFunction } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { SOCIAL_PLATFORMS } from './lib/social';
 
 // The CMS may save an emptied field as "" or null; treat both as "not set".
 const blank = (v: unknown) => (v === '' || v === null ? undefined : v);
@@ -54,8 +55,10 @@ const sake = defineCollection({
 });
 
 const socialLink = z.object({
-  label: z.string(),
+  platform: z.preprocess(blank, z.enum(SOCIAL_PLATFORMS).default('auto')),
+  label: opt(z.string()),
   url: z.string(),
+  description: opt(z.string()),
 });
 
 const profile = defineCollection({
@@ -151,7 +154,10 @@ const sections = (image: ImageFunction) =>
         text: opt(z.string()),
         author: opt(z.string()),
       }),
-      z.object({ type: z.literal('links'), hidden: flag, heading: opt(z.string()) }),
+      z.object({
+        type: z.literal('links'), hidden: flag, heading: opt(z.string()),
+        layout: z.preprocess(blank, z.enum(['buttons', 'cards', 'list']).default('buttons')),
+      }),
       z.object({ type: z.literal('divider'), hidden: flag, size: opt(z.enum(['small', 'large'])) }),
     ]),
   );

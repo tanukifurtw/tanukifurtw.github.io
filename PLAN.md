@@ -5,6 +5,12 @@
 
 A personal landing page for tanukifurtw: an introduction, social links and small gateways to interests and personal pages. Sake is one secondary subpage, not the homepage focus. The owner should be able to arrange content, choose appearance presets and create supported subpages through Pages CMS without code or Git commands.
 
+## Social card templates (2026-11-04)
+
+Implemented in the existing Social links section: buttons, cards or compact list rows, using the account links and order from Profile. Each profile link has a platform preset (auto, X, YouTube, Instagram, Twitch, Discord, Telegram, GitHub or Website), optional display name, URL and optional description. Auto recognizes the URL locally; there are no embedded feeds or third-party scripts. Existing label-and-URL entries continue to work. The homepage includes an empty-by-default card section that appears once account links are added; no example accounts are published.
+
+The hero retains compact buttons. Home and general subpages can independently choose their Social links layout. Hosted CMS verification remains pending.
+
 ## Revised direction (2026-11-04)
 
 This direction supersedes the sake-led defaults described in the implementation snapshot below. It is implemented on branch `release/0.2.0`, which is pushed to GitHub but not merged into `main`, so nothing is live yet (see "Milestone 0.2.0 status"). Version 0.1.0 is the first commit on that branch and also exists as the local branch `release/0.1.0`.
