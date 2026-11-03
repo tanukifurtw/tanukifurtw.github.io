@@ -171,9 +171,10 @@ const home = defineCollection({
     }),
 });
 
-// Owner-created pages. The filename is the URL (/pages/<filename>/) and is only editable on creation.
+// Owner-created pages. The filename is the URL (/<filename>/) and is only editable on creation.
+// Top-level files only, so every page address is a single segment.
 const pages = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  loader: glob({ pattern: '*.md', base: './src/content/pages' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),

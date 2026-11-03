@@ -59,12 +59,30 @@ export const sakeUrl = (entry: SakeEntry) => `/sake/${entry.id}/`;
 
 type PageEntry = CollectionEntry<'pages'>;
 
-/** Published owner pages (drafts excluded), in filename order. The single source for routes, cards and the menu. */
+/**
+ * Page filenames that would clash with the site's own addresses (/sake/, /404/, built assets) or that are kept
+ * for later use. A page with one of these names is left off the site instead of breaking the build.
+ */
+export const RESERVED_PAGE_NAMES = new Set(['sake', 'index', '404', 'pages', '_astro', 'favicon', 'robots']);
+
+const warnedPages = new Set<string>();
+const hasAllowedName = (entry: PageEntry) => {
+  if (!RESERVED_PAGE_NAMES.has(entry.id)) return true;
+  if (!warnedPages.has(entry.id)) {
+    console.warn(`[pages] "${entry.id}" is a reserved address, so this page is hidden. Create it again with another name.`);
+    warnedPages.add(entry.id);
+  }
+  return false;
+};
+
+/** Published owner pages (drafts and reserved names excluded), in filename order. The single source for routes, cards and the menu. */
 export async function getPages(): Promise<PageEntry[]> {
-  return (await getCollection('pages', (entry) => !entry.data.draft)).sort((a, b) => a.id.localeCompare(b.id));
+  return (await getCollection('pages', (entry) => !entry.data.draft && hasAllowedName(entry))).sort((a, b) =>
+    a.id.localeCompare(b.id),
+  );
 }
 
-export const pageUrl = (entry: PageEntry) => `/pages/${entry.id}/`;
+export const pageUrl = (entry: PageEntry) => `/${entry.id}/`;
 
 /** A CSS-safe view-transition name shared by a card's image and the page it opens. */
 export const SAKE_AREA_TRANSITION = 'vt-sake-area';

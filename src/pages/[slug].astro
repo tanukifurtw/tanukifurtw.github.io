@@ -1,12 +1,13 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Sections from '../../components/Sections.astro';
-import PageCover from '../../components/PageCover.astro';
-import { getPages, getProfile, getSake, getSite, transitionName } from '../../lib/content';
-import { getUi } from '../../lib/i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sections from '../components/Sections.astro';
+import PageCover from '../components/PageCover.astro';
+import { getPages, getProfile, getSake, getSite, transitionName } from '../lib/content';
+import { getUi } from '../lib/i18n';
 
-// Only published pages get an address, so a page switched to draft disappears on the next deploy.
+// Owner pages live at the top level (/<filename>/). Only published pages with an allowed name get an address,
+// so a page switched to draft disappears on the next deploy.
 export const getStaticPaths = (async () => {
   const pages = await getPages();
   return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));

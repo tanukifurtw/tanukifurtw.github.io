@@ -180,7 +180,7 @@ content:
     format: yaml-frontmatter
     filename:
       template: "{primary}.md"
-      # Shown only when creating. The filename becomes the address (/pages/<filename>/) and never changes afterwards.
+      # Shown only when creating. The filename becomes the address (/<filename>/) and never changes afterwards.
       field: create
     view:
       primary: title
@@ -188,6 +188,7 @@ content:
     fields:
       - name: title
         label: Title
+        description: "When you create a page, its address is made from the filename, e.g. /about/ or /gallery/, and can't be changed later. These names are taken by the site and won't publish: sake, index, 404, pages."
         type: string
         required: true
       - name: summary

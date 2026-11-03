@@ -8,7 +8,7 @@ sections:
     layout: feature
     items:
       - kind: page
-        page: src/content/pages/example-page.md
+        page: src/content/pages/example.md
       - kind: sake
         title: Sake journal
         summary: Every bottle I've tried, with notes and ratings.

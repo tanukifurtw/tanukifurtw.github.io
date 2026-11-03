@@ -4,7 +4,7 @@ description: A personal homepage.
 language: en
 nav:
   - kind: page
-    page: src/content/pages/example-page.md
+    page: src/content/pages/example.md
   - kind: sake
     label: Sake
 sakeTitle: Sake
