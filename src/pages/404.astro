@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { asLocale, localePath, uiFor } from '../lib/i18n';
+
+// GitHub Pages serves this one file for every missing address, in either language, so it shows both.
+const locale = asLocale(Astro.currentLocale);
+const main = uiFor(locale);
+const english = uiFor('en');
+---
+
+<BaseLayout title={main.notFoundTitle} noAlternates>
+  <section class="section container center">
+    <h1>{main.notFoundTitle}</h1>
+    <p class="muted">{main.notFoundBody}</p>
+    <p><a class="btn btn-primary" href={localePath(locale, '/')}>{main.backHome}</a></p>
+    <div lang="en" class="other">
+      <h2>{english.notFoundTitle}</h2>
+      <p class="muted">{english.notFoundBody}</p>
+      <p><a class="btn" href={localePath('en', '/')}>{english.backHome}</a></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .center {
+    text-align: center;
+    padding-block: var(--space);
+  }
+</style>

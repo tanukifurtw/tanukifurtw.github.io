@@ -1,0 +1,166 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getPages, getSite, resolveLink, type ResolvedLink } from '../lib/content';
+import { asLocale, basePath, DEFAULT_LOCALE, LOCALE_INFO, LOCALES, localePath, pick } from '../lib/i18n';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: ImageMetadata;
+  /** For pages without other-language versions (404). */
+  noAlternates?: boolean;
+}
+
+const site = await getSite();
+const { theme } = site.data;
+const locale = asLocale(Astro.currentLocale);
+const { lang } = LOCALE_INFO[locale];
+const siteTitle = pick(locale, site.data.title, site.data.titleEn).text ?? site.data.title;
+const pageTitle = Astro.props.title ? `${Astro.props.title} · ${siteTitle}` : siteTitle;
+const description = Astro.props.description ?? pick(locale, site.data.description, site.data.descriptionEn).text ?? '';
+
+// The same page in every language. Addresses mirror each other (/about/ <-> /en/about/), so the switcher and
+// hreflang links can be derived from the current path. The 404 page has no equivalents.
+const base = basePath(Astro.url.pathname);
+const alternates = Astro.props.noAlternates
+  ? []
+  : LOCALES.map((l) => ({ locale: l, href: localePath(l, base), lang: LOCALE_INFO[l].lang, name: LOCALE_INFO[l].name }));
+
+// Fonts per page language, so Traditional Chinese text gets native glyph shapes. English pages keep Chinese
+// fallbacks for any untranslated text. "sans" uses system fonts; the others load one Google font.
+const fontLanguage = locale === 'en' ? 'en' : 'zh-Hant';
+const sansStacks = {
+  en: "system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif",
+  'zh-Hant': "system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif",
+  ja: "system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif",
+};
+type WebFont = { load: string; family: string };
+const webFonts: Record<keyof typeof sansStacks, Partial<Record<typeof theme.font, WebFont>>> = {
+  en: {
+    serif: { load: 'Noto+Serif:wght@400;700', family: "'Noto Serif', Georgia, serif" },
+    rounded: { load: 'Zen+Maru+Gothic:wght@400;700', family: "'Zen Maru Gothic'" },
+    mincho: { load: 'Shippori+Mincho:wght@400;700', family: "'Shippori Mincho', serif" },
+  },
+  'zh-Hant': {
+    serif: { load: 'Noto+Serif+TC:wght@400;700', family: "'Noto Serif TC', serif" },
+    rounded: { load: 'Noto+Sans+TC:wght@400;700', family: "'Noto Sans TC'" },
+    mincho: { load: 'Noto+Serif+TC:wght@400;700', family: "'Noto Serif TC', serif" },
+  },
+  ja: {
+    serif: { load: 'Noto+Serif+JP:wght@400;700', family: "'Noto Serif JP', serif" },
+    rounded: { load: 'Zen+Maru+Gothic:wght@400;700', family: "'Zen Maru Gothic'" },
+    mincho: { load: 'Shippori+Mincho:wght@400;700', family: "'Shippori Mincho', 'Hiragino Mincho ProN', serif" },
+  },
+};
+const sans = sansStacks[fontLanguage];
+const webFont = webFonts[fontLanguage][theme.font];
+const fontStack = webFont ? `${webFont.family}, ${sans}` : sans;
+
+const rootStyle = Object.entries({
+  '--font': fontStack,
+  ...(theme.preset === 'custom'
+    ? { '--bg': theme.background, '--surface': theme.surface, '--text': theme.text, '--accent': theme.accent }
+    : {}),
+})
+  .filter(([, v]) => v)
+  .map(([k, v]) => `${k}:${v}`)
+  .join(';');
+
+// Top menu: exactly the owner's list after Home (an empty list means Home only). Drafts and deleted pages drop out.
+const pages = await getPages();
+const menu = site.data.nav
+  .map((item) => resolveLink(item, pages, { title: site.data.sakeTitle, titleEn: site.data.sakeTitleEn }, locale))
+  .filter((l): l is ResolvedLink => !!l);
+
+// Cross-document page transitions. Browsers without support, and visitors who prefer less motion, navigate normally.
+const transitionCss = '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }';
+
+const ogImage = Astro.props.image
+  ? new URL((await getImage({ src: Astro.props.image, width: 1200, format: 'jpg' })).src, Astro.site).href
+  : undefined;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html
+  lang={lang}
+  data-theme={theme.preset === 'custom' ? 'washi' : theme.preset}
+  data-font={theme.font}
+  data-corners={theme.corners}
+  data-width={theme.width}
+  data-motion={theme.motion}
+  style={rootStyle}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    {
+      alternates.map((a) => (
+        <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site).href} />
+      ))
+    }
+    {
+      alternates.length > 0 && (
+        <link rel="alternate" hreflang="x-default" href={new URL(localePath(DEFAULT_LOCALE, base), Astro.site).href} />
+      )
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {theme.motion !== 'off' && <style is:inline set:html={transitionCss} />}
+    {
+      webFont && (
+        <>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+          <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${webFont.load}&display=swap`} />
+        </>
+      )
+    }
+  </head>
+  <body>
+    {
+      theme.motion !== 'off' && (
+        <script is:inline>
+          // Shared card-to-page transitions: only the card that was actually opened gets its name, at click time,
+          // so hovered or focused cards can never share a name. Without JavaScript, pages simply cross-fade.
+          (() => {
+            const clear = () =>
+              document.querySelectorAll('[data-vt-active]').forEach((img) => {
+                img.style.viewTransitionName = '';
+                img.removeAttribute('data-vt-active');
+              });
+            addEventListener('click', (e) => {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              const card = e.target instanceof Element && e.target.closest('a[href]')?.closest('[data-vt]');
+              clear();
+              const img = card && card.querySelector('img');
+              if (img) {
+                img.style.viewTransitionName = card.dataset.vt;
+                img.setAttribute('data-vt-active', '');
+              }
+            });
+            // Coming back via Back/Forward restores the page from cache; drop the old name.
+            addEventListener('pageshow', clear);
+          })();
+        </script>
+      )
+    }
+    <Header title={siteTitle} links={menu} alternates={alternates} />
+    <main>
+      <slot />
+    </main>
+    <Footer title={siteTitle} />
+  </body>
+</html>

@@ -1,0 +1,32 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+// The banner at the top of a page. Its view-transition name matches the card that opens the page,
+// so the card image grows into it.
+interface Props {
+  image: ImageMetadata;
+  transition: string;
+}
+
+const { image, transition } = Astro.props;
+---
+
+<div class="container">
+  <Image class="cover" src={image} alt="" width={1400} priority style={`view-transition-name:${transition}`} />
+</div>
+
+<style>
+  .cover {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+    margin-top: 12px;
+  }
+  @media (max-width: 700px) {
+    .cover {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

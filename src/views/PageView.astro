@@ -1,0 +1,62 @@
+---
+// One owner page in the current language (/about/ or /en/about/). Routes live in src/pages/[slug].astro and
+// src/pages/en/[slug].astro; only published pages with an allowed name get an address there.
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sections from '../components/Sections.astro';
+import PageCover from '../components/PageCover.astro';
+import UntranslatedNotice from '../components/UntranslatedNotice.astro';
+import { getPages, getProfile, getSake, getSite, transitionName } from '../lib/content';
+import { asLocale, localePath, pick, uiFor } from '../lib/i18n';
+import { pageStatus } from '../lib/translation';
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+
+const { page } = Astro.props;
+const locale = asLocale(Astro.currentLocale);
+const ui = uiFor(locale);
+const { cover, sections } = page.data;
+const title = pick(locale, page.data.title, page.data.titleEn);
+const summary = pick(locale, page.data.summary, page.data.summaryEn);
+const [site, profile, sake, pages] = await Promise.all([getSite(), getProfile(), getSake(), getPages()]);
+---
+
+<BaseLayout title={title.text} description={summary.text} image={cover}>
+  <header class="page-head container">
+    <a class="back" href={localePath(locale, '/')}>{ui.backHome}</a>
+    <UntranslatedNotice status={pageStatus(page)} />
+    <h1 lang={title.lang}>{title.text}</h1>
+    {summary.text && <p class="summary" lang={summary.lang}>{summary.text}</p>}
+  </header>
+  {cover && <PageCover image={cover} transition={transitionName('page', page.id)} />}
+  <Sections
+    sections={sections}
+    profile={profile}
+    sake={sake}
+    pages={pages}
+    sakeArea={{ title: site.data.sakeTitle, titleEn: site.data.sakeTitleEn, cover: site.data.sakeCover }}
+  />
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-top: calc(var(--space) / 2);
+    max-width: calc(min(760px, var(--max)) + 2 * var(--gutter));
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 8px;
+    text-decoration: none;
+  }
+  h1 {
+    overflow-wrap: anywhere;
+  }
+  .summary {
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+</style>

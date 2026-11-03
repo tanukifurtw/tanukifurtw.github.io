@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageView from '../../views/PageView.astro';
+import { getPages, pageSlug } from '../../lib/content';
+
+// Every page also exists at /en/<filename>/, translated or not, so the language switcher always has a target.
+export const getStaticPaths = (async () => {
+  const pages = await getPages();
+  return pages.map((page) => ({ params: { slug: pageSlug(page) }, props: { page } }));
+}) satisfies GetStaticPaths;
+---
+
+<PageView page={Astro.props.page} />

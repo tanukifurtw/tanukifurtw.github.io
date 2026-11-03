@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro';
+import SakeEntryView from '../../views/SakeEntryView.astro';
+import { getSake } from '../../lib/content';
+
+// Only published entries get a page, so a sake switched to draft loses its URL on the next deploy.
+export const getStaticPaths = (async () => {
+  const sake = await getSake();
+  return sake.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+---
+
+<SakeEntryView entry={Astro.props.entry} />

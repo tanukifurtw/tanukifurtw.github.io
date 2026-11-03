@@ -1,0 +1,113 @@
+---
+import { sakeUrl, transitionName, type PublishedSake } from '../lib/content';
+import { asLocale, pick } from '../lib/i18n';
+import { Image } from 'astro:assets';
+import Rating from './Rating.astro';
+
+interface Props {
+  entry: PublishedSake;
+  view?: 'grid' | 'list';
+  /** Position in the default (newest first) order, used by the sake page's sort. */
+  order?: number;
+}
+
+const { entry, view = 'grid', order } = Astro.props;
+const locale = asLocale(Astro.currentLocale);
+const { brewery, type, image, rating } = entry.data;
+const name = pick(locale, entry.data.name, entry.data.nameEn);
+const intro = pick(locale, entry.data.intro, entry.data.introEn);
+const href = sakeUrl(entry, locale);
+---
+
+<article
+  class:list={['card', view]}
+  data-name={(name.text ?? '').toLowerCase()}
+  data-brewery={(brewery ?? '').toLowerCase()}
+  data-type={type ?? ''}
+  data-rating={rating}
+  data-order={order}
+  data-vt={transitionName('sake', entry.id)}
+>
+  <a class="photo" href={href} tabindex="-1" aria-hidden="true">
+    <Image src={image} alt="" width={view === 'list' ? 240 : 480} />
+  </a>
+  <div class="body">
+    {type && <p class="type">{type}</p>}
+    <h3 lang={name.lang}><a href={href}>{name.text}</a></h3>
+    {brewery && <p class="muted brewery">{brewery}</p>}
+    {rating !== undefined && <Rating value={rating} />}
+    {intro.text && <p class="intro" lang={intro.lang}>{intro.text}</p>}
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition:
+      border-color var(--dur-control),
+      transform var(--dur-control);
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(var(--lift));
+  }
+  .photo {
+    display: block;
+    aspect-ratio: var(--shape, 3 / 4);
+    background: var(--accent-soft);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .body {
+    padding: 14px 16px 18px;
+  }
+  h3 {
+    margin: 0 0 2px;
+  }
+  h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* Whole card is clickable via the title link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .type {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .brewery {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+  }
+  .intro {
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .list {
+    flex-direction: row;
+  }
+  .list .photo {
+    width: clamp(96px, 22vw, 160px);
+    flex-shrink: 0;
+  }
+  .list .body {
+    align-self: center;
+  }
+</style>

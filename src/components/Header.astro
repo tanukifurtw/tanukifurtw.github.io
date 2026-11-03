@@ -1,0 +1,122 @@
+---
+import type { ResolvedLink } from '../lib/content';
+import { asLocale, localePath, uiFor, type Locale } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  links: ResolvedLink[];
+  /** The current page in each language, for the language switcher. Empty hides it. */
+  alternates: { locale: Locale; href: string; lang: string; name: string }[];
+}
+
+const { title, links, alternates } = Astro.props;
+const locale = asLocale(Astro.currentLocale);
+const ui = uiFor(locale);
+const home = localePath(locale, '/');
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === home ? path === home : path.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container inner">
+    <a class="brand" href={home}>{title}</a>
+    <nav aria-label="Main">
+      <a href={home} aria-current={isCurrent(home) ? 'page' : undefined}>{ui.home}</a>
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            aria-current={!l.external && isCurrent(l.href) ? 'page' : undefined}
+            {...(l.external ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            <span lang={l.lang}>{l.title}</span>
+          </a>
+        ))
+      }
+      {
+        alternates.length > 1 && (
+          <span class="languages" role="group" aria-label={ui.switchTo}>
+            {alternates.map((a) => (
+              <a
+                class="language"
+                href={a.href}
+                hreflang={a.lang}
+                lang={a.lang}
+                aria-current={a.locale === locale ? 'true' : undefined}
+              >
+                {a.name}
+              </a>
+            ))}
+          </span>
+        )
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  /* On phones a wrapped menu would cover too much of the screen, so the header scrolls away. */
+  @media (max-width: 600px) {
+    .site-header {
+      position: static;
+    }
+  }
+  /* Brand and menu both wrap, so long titles (including Chinese) and many links never overflow a phone. */
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding-block: 8px;
+  }
+  .brand {
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-inline-end: -12px;
+  }
+  nav a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: var(--radius-btn);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--text);
+  }
+  .languages {
+    display: inline-flex;
+    margin-inline-start: 8px;
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid var(--border);
+  }
+  nav .language[aria-current='true'] {
+    color: var(--text);
+    font-weight: 600;
+  }
+  nav a[aria-current='page'] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+</style>

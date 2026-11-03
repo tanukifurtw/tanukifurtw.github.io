@@ -1,0 +1,566 @@
+# Pages CMS configuration (https://pagescms.org/docs/configuration/).
+# Keep in sync with src/content.config.ts: field names, select values and required flags must match.
+
+media:
+  input: src/assets/images
+  # Content files live two folders below src/, so this relative path lets Astro find and optimize uploads.
+  output: ../../assets/images
+  rename: safe
+  extensions: [jpg, jpeg, png, webp, gif, avif]
+
+components:
+  hidden:
+    type: boolean
+    label: Hide this section
+    description: Keeps the section here but leaves it off the site until you untick this.
+
+  # One link: to one of your pages, to the sake area, or to any web address.
+  linkKind:
+    type: select
+    label: Links to
+    description: "page: one of your pages. sake: your sake journal. link: any web address."
+    options:
+      values: [page, sake, link]
+  pagePicker:
+    type: reference
+    label: Page
+    description: Used when "Links to" is page.
+    options:
+      collection: pages
+      value: "{path}"
+      label: "{title}"
+      search: title
+
+  # The "Style" group on every section (sectionStyle in content.config.ts). "auto" keeps the section's usual look.
+  sectionStyle:
+    type: object
+    label: Style
+    description: Optional. Changes how this section looks; every choice also works on phones.
+    fields:
+      - name: width
+        label: Width
+        description: "auto: the usual width for this kind of section. narrow: reading width. normal: page width. wide: wider than the page. full: edge to edge."
+        type: select
+        options:
+          values: [auto, narrow, normal, wide, full]
+      - name: spacing
+        label: Space above and below
+        type: select
+        options:
+          values: [small, medium, large]
+      - name: background
+        label: Background
+        description: "card: the card color. accent: a light tint of the accent color. image: the photo below, faded so text stays readable."
+        type: select
+        options:
+          values: [none, card, accent, image]
+      - name: backgroundImage
+        label: Background photo
+        description: Used when Background is image.
+        type: image
+      - name: align
+        label: Alignment
+        description: "auto: the section's usual alignment."
+        type: select
+        options:
+          values: [auto, left, center]
+      - name: columns
+        label: Columns on larger screens
+        description: For cards, social link cards, galleries and sake lists. Phones always show one or two columns.
+        type: select
+        options:
+          values: [auto, "2", "3", "4"]
+      - name: imageShape
+        label: Image shape
+        description: "For cards, galleries and image-and-text. original: keep each photo's own shape."
+        type: select
+        options:
+          values: [auto, square, landscape, portrait, original]
+
+  # Section blocks shared by the homepage and every page (the `sections` schema in content.config.ts).
+  sections:
+    type: block
+    label: Sections
+    description: Add, remove and reorder sections. Hide a section to keep it without showing it.
+    blockKey: type
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{type}: {heading}"
+    blocks:
+      - name: about
+        label: About me (shows your bio)
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+      - name: cards
+        label: Cards (links to your pages)
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - name: layout
+            label: Card layout
+            description: "grid: equal cards. feature: the first card is large. list: compact rows."
+            type: select
+            options:
+              values: [grid, feature, list]
+          - name: items
+            label: Cards
+            description: Reorder cards to change their order on the site. Cards for draft or deleted pages are skipped.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{kind} {title}"
+            fields:
+              - { name: kind, component: linkKind }
+              - { name: page, component: pagePicker }
+              - { name: title, label: Title, type: string, description: "Leave blank to use the page's own title." }
+              - { name: titleEn, label: Title (English), type: string }
+              - { name: summary, label: Short description, type: text, description: "Leave blank to use the page's own summary." }
+              - { name: summaryEn, label: Short description (English), type: text }
+              - { name: url, label: Web address, type: string, description: Used when "Links to" is link. }
+              - { name: image, label: Image, type: image, description: "Leave blank to use the page's cover photo." }
+      - name: text
+        label: Text
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+          - { name: bodyEn, label: Text (English), type: rich-text, options: { format: markdown, media: false } }
+          - { name: align, label: Alignment, type: select, options: { values: [left, center] } }
+      - name: imageText
+        label: Image and text
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - { name: image, label: Image, type: image }
+          - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+          - { name: bodyEn, label: Text (English), type: rich-text, options: { format: markdown, media: false } }
+          - { name: imageSide, label: Image side, type: select, options: { values: [left, right] } }
+      - name: accordion
+        label: Accordion (expandable questions or notes)
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - name: items
+            label: Items
+            description: Each item shows its title and opens to reveal the text. For longer content, make a separate page and link to it with a card.
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{title}"
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: titleEn, label: Title (English), type: string }
+              - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+              - { name: bodyEn, label: Text (English), type: rich-text, options: { format: markdown, media: false } }
+      - name: gallery
+        label: Photo gallery
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - name: photos
+            label: Photos
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{alt}"
+            fields:
+              - { name: image, label: Photo, type: image, required: true }
+              - { name: alt, label: Description, type: string, description: "What the photo shows, for people using screen readers." }
+              - { name: altEn, label: Description (English), type: string }
+              - { name: caption, label: Caption, type: string, description: Optional text shown under the photo. }
+              - { name: captionEn, label: Caption (English), type: string }
+      - name: quote
+        label: Quote
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: text, label: Quote, type: text }
+          - { name: textEn, label: Quote (English), type: text }
+          - { name: author, label: Who said it, type: string }
+          - { name: authorEn, label: Who said it (English), type: string }
+      - name: links
+        label: Social links (buttons or cards)
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - name: layout
+            label: Layout
+            description: Uses the links and order saved in Profile. Cards show platform badges and descriptions; list uses full-width rows.
+            type: select
+            options:
+              values: [buttons, cards, list]
+      - name: featured
+        label: Featured sake
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - { name: limit, label: How many to show, type: number, options: { min: 1 } }
+      - name: latest
+        label: Latest sake
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: heading, label: Heading, type: string }
+          - { name: headingEn, label: Heading (English), type: string }
+          - { name: limit, label: How many to show, type: number, options: { min: 1 } }
+      - name: divider
+        label: Divider
+        fields:
+          - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
+          - { name: size, label: Spacing, type: select, options: { values: [small, large] } }
+
+content:
+  - name: home
+    label: Homepage
+    type: file
+    path: src/content/settings/home.md
+    format: yaml-frontmatter
+    fields:
+      - name: hero
+        label: Top of page
+        type: object
+        fields:
+          - name: layout
+            label: Layout
+            description: "Centered: photo above name. Split: photo beside name. Banner: cover photo behind. Minimal: text only. Card: your introduction in a card with your bio."
+            type: select
+            options:
+              values: [centered, split, banner, minimal, card]
+          - name: showSocials
+            label: Show social links at the top
+            type: boolean
+      - name: sections
+        component: sections
+        description: The sections below the top of the homepage. Add, remove and reorder them; hide one to keep it without showing it.
+
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    filename:
+      template: "{primary}.md"
+      # Shown only when creating. The filename becomes the address (/<filename>/) and never changes afterwards.
+      field: create
+    view:
+      primary: title
+      fields: [title, draft]
+    fields:
+      - name: title
+        label: Title
+        description: "When you create a page, its address is made from the filename, e.g. /about/ or /gallery/, and can't be changed later. These names belong to the site and can't be used as a page title or filename: sake, index, 404, pages, en, zh, zh-tw, ja, favicon, robots."
+        type: string
+        required: true
+        pattern:
+          regex: "^(?!\\s*(?:[Ss][Aa][Kk][Ee]|[Ii][Nn][Dd][Ee][Xx]|404|[Pp][Aa][Gg][Ee][Ss]|_[Aa][Ss][Tt][Rr][Oo]|[Ff][Aa][Vv][Ii][Cc][Oo][Nn]|[Rr][Oo][Bb][Oo][Tt][Ss]|[Zz][Hh]-[Tt][Ww]|[Zz][Hh]|[Ee][Nn]|[Jj][Aa])\\s*$)[\\s\\S]+$"
+          message: "This title would become an address the site already uses (like /sake/ or /en/). Add a word, for example Sake notes."
+      - name: titleEn
+        label: Title (English)
+        description: Fill this to publish the English version. Until then /en/ shows the original with a "not translated yet" note.
+        type: string
+      - name: summary
+        label: Summary
+        description: Shown on cards that link to this page and in link previews.
+        type: text
+      - name: summaryEn
+        label: Summary (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: text
+      - name: cover
+        label: Cover photo
+        description: Shown at the top of the page and on cards that link to it.
+        type: image
+      - name: draft
+        label: Draft (hide from site)
+        description: Drafts have no address and are skipped by cards and the menu.
+        type: boolean
+      - name: sections
+        component: sections
+
+  - name: profile
+    label: Profile
+    type: file
+    path: src/content/settings/profile.md
+    format: yaml-frontmatter
+    fields:
+      - name: name
+        label: Display name
+        type: string
+        required: true
+      - name: nameEn
+        label: Display name (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: tagline
+        label: Tagline
+        type: string
+      - name: taglineEn
+        label: Tagline (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: avatar
+        label: Profile photo
+        type: image
+      - name: cover
+        label: Cover photo
+        description: Used by the "Banner" homepage layout.
+        type: image
+      - name: socials
+        label: Social links
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: platform
+            label: Platform
+            description: Choose a template, or use auto to recognize the platform from its link.
+            type: select
+            options:
+              values: [auto, x, youtube, instagram, twitch, discord, telegram, github, website]
+          - name: label
+            label: Display name
+            description: Optional. Leave blank to use the platform name, such as X or YouTube.
+            type: string
+          - { name: labelEn, label: Display name (English), type: string }
+          - name: description
+            label: Short description
+            description: Optional handle or description shown in card and list layouts.
+            type: text
+          - { name: descriptionEn, label: Short description (English), type: text }
+          - name: url
+            label: Link
+            type: string
+            required: true
+      - name: body
+        label: Bio
+        type: rich-text
+        options:
+          format: markdown
+      - name: bioEn
+        label: Bio (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: rich-text
+        options:
+          format: markdown
+          media: false
+
+  - name: sake
+    label: Sake
+    type: collection
+    path: src/content/sake
+    format: yaml-frontmatter
+    filename:
+      template: "{year}-{month}-{day}-{primary}.md"
+      # Shown only when creating, so a Japanese name can get a romaji filename. It becomes the page URL.
+      field: create
+    view:
+      primary: name
+      fields: [name, brewery, type, rating, date, draft]
+      sort: [date, name, rating]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: nameEn
+        label: Name (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: brewery
+        label: Brewery
+        type: string
+      - name: type
+        label: Sake type
+        type: select
+        options:
+          values: [Junmai, Junmai Ginjo, Junmai Daiginjo, Honjozo, Ginjo, Daiginjo, Futsushu, Nigori, Sparkling, Koshu, Other]
+      - name: image
+        label: Main photo
+        description: Entries without a main photo stay hidden from the site, like drafts.
+        type: image
+      - name: gallery
+        label: More photos
+        type: image
+        options:
+          multiple: true
+      - name: rating
+        label: Rating
+        type: select
+        options:
+          values: ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"]
+      - name: date
+        label: Date tasted
+        description: Leave blank to use the date the entry was created.
+        type: date
+      - name: intro
+        label: One-line intro
+        description: Shown on the sake card.
+        type: string
+      - name: introEn
+        label: One-line intro (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: draft
+        label: Draft (hide from site)
+        description: Tick while you are still writing. Drafts are saved but not shown on the site.
+        type: boolean
+      - name: featured
+        label: Show in "Featured sake"
+        description: Appears in any "Featured sake" section.
+        type: boolean
+      - name: body
+        label: Personal review
+        type: rich-text
+        options:
+          format: markdown
+      - name: reviewEn
+        label: Personal review (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: rich-text
+        options:
+          format: markdown
+          media: false
+
+  - name: site
+    label: Site settings and colors
+    type: file
+    path: src/content/settings/site.md
+    format: yaml-frontmatter
+    fields:
+      - name: title
+        label: Site title
+        type: string
+        required: true
+      - name: titleEn
+        label: Site title (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: description
+        label: Site description
+        description: Shown in search results and link previews.
+        type: text
+      - name: descriptionEn
+        label: Site description (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: text
+      - name: nav
+        label: Top menu
+        description: Links shown at the top of every page, after Home. Reorder to change their order. Leave empty to show only Home.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{kind} {label}"
+        fields:
+          - { name: kind, component: linkKind }
+          - { name: page, component: pagePicker }
+          - { name: label, label: Menu text, type: string, description: "Leave blank to use the page's title." }
+          - { name: labelEn, label: Menu text (English), type: string }
+          - { name: url, label: Web address, type: string, description: Used when "Links to" is link. }
+      - name: theme
+        label: Look and feel
+        type: object
+        fields:
+          - name: preset
+            label: Color theme
+            description: "washi: warm paper. sakura: soft pink. sumi: dark. matcha: green. ai: indigo. custom: use the colors below (blank ones fall back to washi)."
+            type: select
+            options:
+              values: [washi, sakura, sumi, matcha, ai, custom]
+          - name: background
+            label: "Custom: background color"
+            description: "Hex code like #f7f2e8. Only used with the custom theme."
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #f7f2e8"
+          - name: surface
+            label: "Custom: card color"
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #ffffff"
+          - name: text
+            label: "Custom: text color"
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #2b2522"
+          - name: accent
+            label: "Custom: accent color"
+            description: Links, buttons and stars. Button text is white, so choose a fairly dark color.
+            type: string
+            pattern:
+              regex: "^(#[0-9a-fA-F]{6})?$"
+              message: "Use a 6-digit hex color like #c2453b"
+          - name: font
+            label: Font
+            type: select
+            options:
+              values: [sans, serif, rounded, mincho]
+          - name: corners
+            label: Corner style
+            type: select
+            options:
+              values: [rounded, square, pill]
+          - name: width
+            label: Page width
+            type: select
+            options:
+              values: [narrow, normal, wide]
+          - name: motion
+            label: Animation
+            description: "off: no animation. subtle: gentle fades and page transitions. playful: livelier. Visitors who ask their device for less motion always get none."
+            type: select
+            options:
+              values: ["off", subtle, playful]
+      - name: sakeTitle
+        label: Sake page heading
+        type: string
+      - name: sakeTitleEn
+        label: Sake page heading (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: sakeCover
+        label: Sake page cover photo
+        description: Shown at the top of the sake page and on Sake cards that have no image of their own.
+        type: image
+      - name: sakeIntro
+        label: Sake page intro
+        type: text
+      - name: sakeIntroEn
+        label: Sake page intro (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: text
+      - name: sakeView
+        label: Sake page layout
+        type: select
+        options:
+          values: [grid, list]

@@ -1,0 +1,352 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import SakeCard from './SakeCard.astro';
+import LinkCard from './LinkCard.astro';
+import SocialLinks from './SocialLinks.astro';
+import SectionFrame from './SectionFrame.astro';
+import { md, resolveLink, type PublishedSake, type ResolvedLink, type SakeArea } from '../lib/content';
+import { asLocale, DEFAULT_LOCALE, LOCALE_INFO, localePath, pick, uiFor } from '../lib/i18n';
+
+// Renders the ordered section blocks shared by the homepage and owner pages.
+interface Props {
+  sections: CollectionEntry<'home'>['data']['sections'];
+  profile: CollectionEntry<'profile'>;
+  sake: PublishedSake[];
+  pages: CollectionEntry<'pages'>[];
+  sakeArea?: SakeArea;
+}
+
+const { profile, sake, pages, sakeArea } = Astro.props;
+const sections = Astro.props.sections.filter((s) => !s.hidden);
+const { Content: Bio } = await render(profile);
+const locale = asLocale(Astro.currentLocale);
+const ui = uiFor(locale);
+const t = (original: string | undefined, english: string | undefined) => pick(locale, original, english);
+// The bio's English twin is front-matter Markdown; the original bio is the profile body.
+const englishBio = locale !== DEFAULT_LOCALE ? profile.data.bioEn?.trim() : undefined;
+const fallbackLang = locale !== DEFAULT_LOCALE ? LOCALE_INFO[DEFAULT_LOCALE].lang : undefined;
+const featured = sake.filter((s) => s.data.featured);
+
+const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['items']) =>
+  items.map((i) => resolveLink(i, pages, sakeArea, locale)).filter((l): l is ResolvedLink => !!l);
+---
+
+{
+  sections.map((s) => {
+    // Every block with a heading gets it in the page's language (English twin when filled).
+    const h = 'heading' in s ? t(s.heading, s.headingEn) : { text: undefined, lang: undefined };
+    const heading = h.text && <h2 lang={h.lang}>{h.text}</h2>;
+    switch (s.type) {
+      case 'about':
+        return (
+          <SectionFrame style={s.style} width="narrow">
+            {heading}
+            {englishBio ? (
+              <div class="prose" set:html={md(englishBio, locale)} />
+            ) : (
+              <div class="prose" lang={fallbackLang}>
+                <Bio />
+              </div>
+            )}
+          </SectionFrame>
+        );
+      case 'cards': {
+        const list = links(s.items);
+        if (list.length === 0) return null;
+        return (
+          <SectionFrame style={s.style}>
+            {heading}
+            <div class:list={['cards', `cards-${s.layout}`, list.length === 1 && 'single']}>
+              {list.map((link, i) => (
+                <LinkCard link={link} variant={s.layout === 'feature' && i === 0 ? 'feature' : s.layout === 'list' ? 'list' : 'grid'} />
+              ))}
+            </div>
+          </SectionFrame>
+        );
+      }
+      case 'featured':
+      case 'latest': {
+        const list = (s.type === 'featured' ? featured : sake).slice(0, s.limit ?? 3);
+        if (list.length === 0) return null;
+        return (
+          <SectionFrame style={s.style}>
+            <div class="row">
+              {heading}
+              <a href={localePath(locale, '/sake/')}>{ui.seeAll}</a>
+            </div>
+            <div class="card-grid">
+              {list.map((entry) => (
+                <SakeCard entry={entry} />
+              ))}
+            </div>
+          </SectionFrame>
+        );
+      }
+      case 'text': {
+        const body = t(s.body, s.bodyEn);
+        return (
+          <SectionFrame style={s.style} width="narrow" align={s.align ?? 'left'}>
+            {heading}
+            <div class="prose" lang={body.lang} set:html={md(body.text, locale)} />
+          </SectionFrame>
+        );
+      }
+      case 'imageText': {
+        const body = t(s.body, s.bodyEn);
+        // Without an image this is a plain text block, not a half-empty two-column layout.
+        if (!s.image) {
+          return (
+            <SectionFrame style={s.style} width="narrow">
+              {heading}
+              <div class="prose" lang={body.lang} set:html={md(body.text, locale)} />
+            </SectionFrame>
+          );
+        }
+        return (
+          <SectionFrame style={s.style}>
+            <div class:list={['image-text', s.imageSide === 'right' && 'reverse']}>
+              <Image src={s.image} alt={h.text ?? ''} width={s.style.width === 'full' || s.style.width === 'wide' ? 1200 : 720} />
+              <div>
+                {heading}
+                <div class="prose" lang={body.lang} set:html={md(body.text, locale)} />
+              </div>
+            </div>
+          </SectionFrame>
+        );
+      }
+      case 'accordion':
+        if (s.items.length === 0) return null;
+        return (
+          <SectionFrame style={s.style} width="narrow">
+            {heading}
+            <div class="accordion">
+              {s.items.map((item) => {
+                const title = t(item.title, item.titleEn);
+                const body = t(item.body, item.bodyEn);
+                return (
+                  <details>
+                    <summary>
+                      <span lang={title.lang}>{title.text}</span>
+                      <span class="chevron" aria-hidden="true" />
+                    </summary>
+                    <div class="prose answer" lang={body.lang} set:html={md(body.text, locale)} />
+                  </details>
+                );
+              })}
+            </div>
+          </SectionFrame>
+        );
+      case 'gallery': {
+        const photos = [
+          ...s.photos,
+          ...s.images.map((image) => ({ image, alt: undefined, altEn: undefined, caption: undefined, captionEn: undefined })),
+        ];
+        if (photos.length === 0) return null;
+        return (
+          <SectionFrame style={s.style}>
+            {heading}
+            <div class="gallery">
+              {photos.map((p) => {
+                const caption = t(p.caption, p.captionEn);
+                return (
+                  <figure>
+                    <Image src={p.image} alt={t(p.alt, p.altEn).text ?? ''} width={600} />
+                    {caption.text && <figcaption lang={caption.lang}>{caption.text}</figcaption>}
+                  </figure>
+                );
+              })}
+            </div>
+          </SectionFrame>
+        );
+      }
+      case 'quote': {
+        const text = t(s.text, s.textEn);
+        const author = t(s.author, s.authorEn);
+        if (!text.text) return null;
+        return (
+          <SectionFrame style={s.style} width="narrow">
+            <blockquote class="quote">
+              <p lang={text.lang}>{text.text}</p>
+              {author.text && <footer lang={author.lang}>— {author.text}</footer>}
+            </blockquote>
+          </SectionFrame>
+        );
+      }
+      case 'links':
+        if (profile.data.socials.length === 0) return null;
+        return (
+          <SectionFrame style={s.style} width="narrow">
+            {heading}
+            <SocialLinks links={profile.data.socials} layout={s.layout} align={s.style.align === 'center' ? 'center' : 'left'} />
+          </SectionFrame>
+        );
+      case 'divider':
+        return (
+          <SectionFrame style={s.style}>
+            <div class:list={['divider', s.size ?? 'small']}>
+              <hr />
+            </div>
+          </SectionFrame>
+        );
+    }
+  })
+}
+
+<style>
+  h2 {
+    overflow-wrap: anywhere;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin-bottom: 8px;
+  }
+
+  .cards {
+    display: grid;
+    gap: clamp(14px, 2.5vw, 24px);
+  }
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+  /* Feature: a large first card beside a column of smaller ones on desktop; one column on phones, same order. */
+  .cards-feature {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+  @media (min-width: 760px) {
+    .cards-feature:not(.single) > :global(:first-child) {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+  }
+  .cards-list {
+    grid-template-columns: 1fr;
+    max-width: 760px;
+  }
+  /* Style → Columns: a fixed column count on larger screens. Phones keep the layouts above. */
+  @media (min-width: 760px) {
+    :global(.has-cols) .cards-grid,
+    :global(.has-cols) .cards-feature,
+    :global(.has-cols) .card-grid,
+    :global(.has-cols) .gallery {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+    :global(.has-cols) .cards-list {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      max-width: none;
+    }
+  }
+
+  .image-text {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(24px, 5vw, 56px);
+    align-items: center;
+  }
+  .image-text :global(img) {
+    border-radius: var(--radius);
+    width: 100%;
+    aspect-ratio: var(--shape, auto);
+    object-fit: cover;
+  }
+  .reverse > :first-child {
+    order: 2;
+  }
+  @media (max-width: 700px) {
+    .image-text {
+      grid-template-columns: 1fr;
+    }
+    .reverse > :first-child {
+      order: 0;
+    }
+  }
+
+  .accordion {
+    border-top: 1px solid var(--border);
+  }
+  details {
+    border-bottom: 1px solid var(--border);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    padding: 10px 4px;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--accent);
+  }
+  .chevron {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-3px) rotate(45deg);
+    transition: transform var(--dur-control) ease;
+  }
+  details[open] .chevron {
+    transform: translateY(2px) rotate(225deg);
+  }
+  .answer {
+    padding: 0 4px 18px;
+    color: var(--muted);
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+  }
+  figure {
+    margin: 0;
+  }
+  .gallery :global(img) {
+    width: 100%;
+    aspect-ratio: var(--shape, 1);
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  figcaption {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .quote {
+    margin: 0;
+    padding: clamp(24px, 4vw, 40px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+  }
+  .quote p {
+    font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+    margin: 0;
+  }
+  .quote footer {
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .divider hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin-block: 0;
+  }
+  .divider.large hr {
+    margin-block: calc(var(--space) / 2);
+  }
+</style>

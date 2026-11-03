@@ -1,0 +1,221 @@
+/* Theme tokens. Presets are picked in Pages CMS ("Site settings and colors");
+   the "custom" preset gets its four colors as inline variables from BaseLayout, falling back to washi.
+   Every preset keeps text, muted text, links and button text at WCAG AA (4.5:1) or better. */
+:root,
+[data-theme='washi'] {
+  --on-accent: #fff;
+  --bg: #f7f2e8;
+  --surface: #fffdf8;
+  --text: #2b2522;
+  --accent: #b23a31;
+}
+[data-theme='sakura'] {
+  --bg: #fdf1f3;
+  --surface: #ffffff;
+  --text: #3a2a2e;
+  --accent: #b03d63;
+}
+[data-theme='sumi'] {
+  --bg: #161514;
+  --surface: #22201e;
+  --text: #ece6dd;
+  --accent: #e0a458;
+  --on-accent: #1a1714;
+  color-scheme: dark;
+}
+[data-theme='matcha'] {
+  --bg: #f1f4ea;
+  --surface: #fbfcf7;
+  --text: #24301f;
+  --accent: #4a6b2d;
+}
+[data-theme='ai'] {
+  --bg: #eef1f7;
+  --surface: #ffffff;
+  --text: #1d2438;
+  --accent: #2f4b8f;
+}
+
+:root {
+  --muted: color-mix(in srgb, var(--text) 72%, var(--bg));
+  --border: color-mix(in srgb, var(--text) 14%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+
+  /* BaseLayout sets --font inline from the site language and chosen font. */
+  --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius: 14px;
+  --radius-btn: 10px;
+  --max: 1080px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --space: clamp(48px, 8vw, 88px);
+}
+
+[data-corners='square'] { --radius: 0; --radius-btn: 0; }
+[data-corners='pill'] { --radius: 24px; --radius-btn: 999px; }
+
+[data-width='narrow'] { --max: 760px; }
+[data-width='wide'] { --max: 1320px; }
+
+/* Motion presets (Site settings → Animation). Controls 160–240 ms, page transitions 240–350 ms. */
+:root {
+  --dur-control: 200ms;
+  --dur-page: 280ms;
+  --dur-enter: 420ms;
+  --enter-shift: 10px;
+  --stagger: 60ms;
+  --lift: -2px;
+  --zoom: 1.03;
+}
+[data-motion='playful'] {
+  --dur-control: 240ms;
+  --dur-page: 350ms;
+  --dur-enter: 560ms;
+  --enter-shift: 22px;
+  --stagger: 90ms;
+  --lift: -5px;
+  --zoom: 1.07;
+}
+[data-motion='off'] {
+  --dur-control: 0ms;
+  --lift: 0px;
+  --zoom: 1;
+}
+
+/* Base */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: var(--accent); text-underline-offset: 0.2em; }
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5em; text-wrap: balance; }
+
+/* Chinese and Japanese text: a little more line height, and no letter-based hyphenation. */
+:lang(zh-Hant) body,
+:lang(ja) body { line-height: 1.8; }
+:lang(zh-Hant) h1, :lang(zh-Hant) h2, :lang(zh-Hant) h3,
+:lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { line-height: 1.4; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+h3 { font-size: 1.2rem; }
+
+p { margin: 0 0 1em; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section { padding-block: calc(var(--space) / 2); }
+
+.muted { color: var(--muted); }
+
+.prose > :last-child { margin-bottom: 0; }
+.prose img { border-radius: var(--radius); margin-block: 1.5em; }
+.prose blockquote {
+  margin: 1.5em 0;
+  padding-left: 1em;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0.55em 1.1em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: border-color var(--dur-control), color var(--dur-control);
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: clamp(16px, 2.5vw, 28px);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Entrance: page sections rise in, one after another. Content starts visible if animations never run,
+   and nothing waits for JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) main > * {
+    animation: enter var(--dur-enter) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  main > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+  main > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  main > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+  main > :nth-child(n + 5) { animation-delay: calc(var(--stagger) * 4); }
+
+  ::view-transition-group(*) { animation-duration: var(--dur-page); }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: var(--dur-page); }
+
+  /* Accordion panels slide open where the browser supports animating to auto height. */
+  :root:not([data-motion='off']) { interpolate-size: allow-keywords; }
+  :root:not([data-motion='off']) details::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height var(--dur-control) ease, content-visibility var(--dur-control) allow-discrete;
+  }
+  :root:not([data-motion='off']) details[open]::details-content { height: auto; }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(var(--enter-shift)); }
+}
+
+/* Reduced motion (device setting) or Animation: off stops every transition and animation,
+   including view-transition pseudo-elements. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion='off'] *,
+[data-motion='off'] *::before,
+[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}

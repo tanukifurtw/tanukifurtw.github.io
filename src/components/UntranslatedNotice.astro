@@ -1,0 +1,27 @@
+---
+// Shown on translated addresses (e.g. /en/about/) when some or all of the page's own text has no English version.
+import { asLocale, DEFAULT_LOCALE, uiFor } from '../lib/i18n';
+import type { TranslationStatus } from '../lib/translation';
+
+interface Props {
+  status: TranslationStatus;
+}
+
+const locale = asLocale(Astro.currentLocale);
+const ui = uiFor(locale);
+const { status } = Astro.props;
+const show = locale !== DEFAULT_LOCALE && status !== 'full';
+---
+
+{show && <p class="notice" role="note">{status === 'none' ? ui.untranslated : ui.partlyTranslated}</p>}
+
+<style>
+  .notice {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: var(--radius-btn);
+    font-size: 0.95rem;
+  }
+</style>
