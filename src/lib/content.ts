@@ -1,6 +1,8 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { marked } from 'marked';
+import sanitizeHtml from 'sanitize-html';
+import { safeHref } from './url';
 import { DEFAULT_LOCALE, LOCALES, localePath, localizeHref, pick, type Locale } from './i18n';
 
 export async function getSite() {
@@ -179,14 +181,16 @@ export function resolveLink(
     };
   }
   if (item.kind === 'link') {
-    if (!item.url) return undefined;
+    // Unsafe or unusable addresses (javascript:, data:, typos) drop the card or menu item.
+    const url = safeHref(item.url);
+    if (!url) return undefined;
     return {
-      href: localizeHref(locale, item.url),
-      title: own.text ?? item.url,
+      href: localizeHref(locale, url),
+      title: own.text ?? item.url!,
       lang: own.lang ?? ownSummary.lang,
       summary: ownSummary.text,
       image: item.image,
-      external: /^https?:/i.test(item.url),
+      external: /^https?:/i.test(url),
     };
   }
   const page = item.page && pages.find((p) => p.id === pageId(item.page!));
@@ -205,12 +209,29 @@ export function resolveLink(
 }
 
 /**
- * Renders rich text stored in front matter (section text, English bio and review). Links the owner typed to pages
- * on this site are moved into the page's language, e.g. /example/ becomes /en/example/ on English pages.
+ * What rich text may contain once rendered: ordinary formatting, links and images, nothing executable.
+ * Scripts, styles, iframes, forms, event handlers (onclick=...) and javascript:/data: links are removed,
+ * so HTML pasted into the editor by accident can't run on the site.
+ */
+const SAFE_HTML: sanitizeHtml.IOptions = {
+  allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img'],
+  allowedAttributes: {
+    a: ['href', 'title'],
+    img: ['src', 'alt', 'title', 'width', 'height'],
+    '*': ['lang'],
+  },
+  allowedSchemes: ['http', 'https', 'mailto'],
+  allowedSchemesAppliedToAttributes: ['href', 'src'],
+  allowProtocolRelative: false,
+};
+
+/**
+ * Renders rich text stored in front matter (section text, English bio and review) as sanitized HTML. Links the owner
+ * typed to pages on this site are moved into the page's language, e.g. /example/ becomes /en/example/ on English pages.
  */
 export const md = (text: string | undefined, locale: Locale = DEFAULT_LOCALE) =>
   text
-    ? (marked.parse(text, { async: false }) as string).replace(
+    ? sanitizeHtml(marked.parse(text, { async: false }) as string, SAFE_HTML).replace(
         /href="([^"]*)"/g,
         (_, href: string) => `href="${localizeHref(locale, href)}"`,
       )

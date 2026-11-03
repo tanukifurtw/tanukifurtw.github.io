@@ -5,6 +5,28 @@
 
 A personal landing page for tanukifurtw: an introduction, social links and small gateways to interests and personal pages. Sake is one secondary subpage, not the homepage focus. The owner should be able to arrange content, choose appearance presets and create supported subpages through Pages CMS without code or Git commands.
 
+## Security (2026-11-04, release 0.2.3)
+
+The site is static: no visitor accounts, database or public forms. The remaining risks come from whoever can edit the repository or the CMS, and from unsafe content pasted into the editor by accident. A targeted code review (not a full audit) led to these measures.
+
+**In the code:**
+
+- **HTML sanitization.**
+  - Markdown bodies (bio, sake reviews) go through `rehype-sanitize` with GitHub's safe-HTML rules. This uses Astro's remark/rehype processor (`@astrojs/markdown-remark`) because the default Sätteri processor can't run rehype plugins.
+  - Front-matter rich text (section text, accordions, English bio and review) is rendered with `marked` and cleaned by `sanitize-html`. It allows ordinary formatting, links and images; only http(s), mailto and same-site addresses are kept.
+  - Scripts, iframes, styles, forms, event handlers and `javascript:`/`data:` URLs are removed.
+- **One link check everywhere.** `safeHref` in `src/lib/url.ts` vets every typed link: card and menu links of type "link", and social links. It allows same-site addresses (`/…`, `#…`, `?…`), http(s) and mailto, and adds https:// to a bare domain such as `example.com/shop`. Anything else, including `javascript:`, `data:` and protocol-relative `//…`, drops the item.
+- **Deploy workflow.** Top-level permissions are read-only. Only the deploy job has `pages: write` and `id-token: write`. Checkout doesn't keep credentials. All actions are pinned to full commit hashes, with the version in a comment: `actions/checkout` v7.0.1, `withastro/action` v6.1.4 (which pins its own dependencies), `actions/deploy-pages` v5.0.1.
+
+**Verified:** a build with a script tag, an `onerror` image, an `onclick` element, an iframe, `javascript:` and `data:` links in the bio and in a text section, plus `javascript:` card and social links. None of it reached the output: zero unsafe `href`/`src` values, and no script, iframe or event handler. Harmless formatting survived, a bare domain became an https link, and an image in the bio was still optimized. The `safeHref` unit cases also pass.
+
+**For the people with access (not code):**
+
+- Turn on two-factor authentication, preferably a passkey or security key, for every GitHub account that can edit the repository. Anyone with write access to the repo, or to it through Pages CMS, can change the live site.
+- Keep the collaborator list short. Install the Pages CMS GitHub App on this repository only, not on all of the account's repositories.
+- **Drafts are not private.** The repository is public, so drafts, hidden sections and anything else saved in Pages CMS can be read on GitHub. Never put private information there.
+- Uploaded photos can contain location (GPS) data. Strip it before uploading if that matters; many phones have an option for this when sharing.
+
 ## Social link icons (2026-11-04)
 
 Social links show real platform icons instead of letter badges: X, YouTube, Instagram, Twitch, Discord, Telegram and GitHub. They come from **Simple Icons** (`simple-icons` npm package, CC0) and are bundled at build time. Other websites get a globe. Nothing is fetched from the platforms, at build time or in visitors' browsers; favicon fetching was rejected for privacy and reliability.

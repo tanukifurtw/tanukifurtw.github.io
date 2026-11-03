@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { unified } from '@astrojs/markdown-remark';
+import rehypeSanitize from 'rehype-sanitize';
 
 export default defineConfig({
   site: 'https://tanukifurtw.github.io',
@@ -9,6 +11,12 @@ export default defineConfig({
     locales: ['zh-tw', 'en'],
     defaultLocale: 'zh-tw',
     routing: { prefixDefaultLocale: false },
+  },
+  markdown: {
+    // Markdown bodies (bio, sake reviews) may contain HTML pasted into the editor. Strip scripts, event handlers
+    // and unsafe link protocols, using GitHub's safe-HTML rules. Rich text in front matter is cleaned in lib/content.ts.
+    // Uses the remark/rehype processor because Astro's default (Sätteri) can't run rehype plugins.
+    processor: unified({ rehypePlugins: [rehypeSanitize] }),
   },
   integrations: [
     sitemap({
