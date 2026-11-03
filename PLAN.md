@@ -5,6 +5,29 @@
 
 A personal landing page for tanukifurtw: an introduction, social links and small gateways to interests and personal pages. Sake is one secondary subpage, not the homepage focus. The owner should be able to arrange content, choose appearance presets and create supported subpages through Pages CMS without code or Git commands.
 
+## Section styles (2026-11-04)
+
+Every section, on the homepage and on pages, has a **Style** group in Pages CMS. Each option is a dropdown, and `auto` keeps the section's usual look, so existing content looks the same as before.
+
+| Option | Choices | Applies to |
+|---|---|---|
+| Width | auto, narrow (reading width), normal (page width), wide (up to 1320 px), full (edge to edge) | All sections |
+| Space above and below | small, medium (the previous spacing), large | All sections |
+| Background | none, card color, accent tint, or a photo faded toward the page color so text keeps its contrast | All sections (shown as a full-width band) |
+| Alignment | auto, left, center | Headings, text, social links |
+| Columns on larger screens | auto, 2, 3, 4 | Cards, social link cards, galleries, sake lists. Phones keep one column (galleries can show more). |
+| Image shape | auto, square, landscape (4:3), portrait (3:4), original | Cards, galleries, image and text, sake cards |
+
+**Implementation:**
+
+- `sectionStyle` in `content.config.ts` and the `sectionStyle` component in `.pages.yml` define the options. Select values saved as numbers or blanks are accepted.
+- `SectionFrame.astro` wraps each section and applies width, spacing, background and alignment. It passes columns and image shape down as the CSS variables `--cols` and `--shape`, which the card and gallery styles read.
+- Background photos are resized to a 1920 px WebP.
+
+**Verified locally with temporary styles, since removed:** a wide accent band with 3 columns of square cards, a full-width centered text section over a photo, and a centered card-color band. Measured at 1347 px: wide content was 1268 px wide, normal 1080 px, 3 grid columns, a 1:1 image ratio and 88 px of large spacing. At 375 px, columns collapsed to one with no horizontal scroll. The type check and build pass.
+
+Free positioning and pixel sizes remain out of scope on purpose. Every choice is a preset that works on phones.
+
 ## Two languages (2026-11-04)
 
 The site is bilingual: **Traditional Chinese is the main language at the root, English is under `/en/`.** The design (theme, fonts, animation, page width, menu, homepage and page section order, photos) is shared; only text is translated.

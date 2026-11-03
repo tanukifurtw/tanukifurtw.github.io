@@ -59,7 +59,7 @@ const href = sakeUrl(entry, locale);
   }
   .photo {
     display: block;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: var(--shape, 3 / 4);
     background: var(--accent-soft);
   }
   .photo :global(img) {

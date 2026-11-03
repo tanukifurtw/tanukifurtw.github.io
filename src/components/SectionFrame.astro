@@ -1,0 +1,115 @@
+---
+// Wraps one section and applies its "Style" choices from Pages CMS: width, spacing, background, alignment, and the
+// columns and image shape that cards and galleries inside read from CSS variables. "auto" uses the section's default.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+export interface FrameStyle {
+  width: 'auto' | 'narrow' | 'normal' | 'wide' | 'full';
+  spacing: 'small' | 'medium' | 'large';
+  background: 'none' | 'card' | 'accent' | 'image';
+  backgroundImage?: ImageMetadata;
+  align: 'auto' | 'left' | 'center';
+  columns: 'auto' | '2' | '3' | '4';
+  imageShape: 'auto' | 'square' | 'landscape' | 'portrait' | 'original';
+}
+
+interface Props {
+  style: FrameStyle;
+  /** The section type's usual width and alignment, used when the owner leaves them on auto. */
+  width?: 'narrow' | 'normal';
+  align?: 'left' | 'center';
+}
+
+const { style, width: defaultWidth = 'normal', align: defaultAlign = 'left' } = Astro.props;
+const width = style.width === 'auto' ? defaultWidth : style.width;
+const align = style.align === 'auto' ? defaultAlign : style.align;
+const background = style.background === 'image' && !style.backgroundImage ? 'none' : style.background;
+
+const shapes = { square: '1 / 1', landscape: '4 / 3', portrait: '3 / 4', original: 'auto' } as const;
+const bgUrl =
+  background === 'image' && style.backgroundImage
+    ? (await getImage({ src: style.backgroundImage, width: 1920, format: 'webp' })).src
+    : undefined;
+
+const vars = [
+  style.columns !== 'auto' && `--cols:${style.columns}`,
+  style.imageShape !== 'auto' && `--shape:${shapes[style.imageShape]}`,
+  bgUrl && `--bg-image:url("${bgUrl}")`,
+]
+  .filter(Boolean)
+  .join(';');
+---
+
+<section
+  class:list={[
+    'frame',
+    `spacing-${style.spacing}`,
+    `bg-${background}`,
+    `align-${align}`,
+    style.columns !== 'auto' && 'has-cols',
+  ]}
+  style={vars || undefined}
+>
+  <div class:list={['frame-inner', `width-${width}`]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .frame {
+    padding-inline: var(--gutter);
+  }
+  .spacing-small {
+    padding-block: calc(var(--space) / 4);
+  }
+  .spacing-medium {
+    padding-block: calc(var(--space) / 2);
+  }
+  .spacing-large {
+    padding-block: var(--space);
+  }
+  /* A background turns the section into a full-width band; give it room inside even at small spacing. */
+  .frame:not(.bg-none).spacing-small {
+    padding-block: calc(var(--space) / 2.5);
+  }
+  .bg-card {
+    background: var(--surface);
+    border-block: 1px solid var(--border);
+  }
+  .bg-accent {
+    background: var(--accent-soft);
+  }
+  /* The photo is faded toward the page color so text keeps the theme's contrast. */
+  .bg-image {
+    background:
+      linear-gradient(color-mix(in srgb, var(--bg) 84%, transparent), color-mix(in srgb, var(--bg) 84%, transparent)),
+      var(--bg-image) center / cover no-repeat;
+  }
+
+  .frame-inner {
+    margin-inline: auto;
+    width: 100%;
+  }
+  /* Reading width, but never wider than the page width the owner chose. */
+  .width-narrow {
+    max-width: min(760px, var(--max));
+  }
+  .width-normal {
+    max-width: var(--max);
+  }
+  .width-wide {
+    max-width: max(var(--max), 1320px);
+  }
+  .width-full {
+    max-width: none;
+  }
+
+  .align-center {
+    text-align: center;
+  }
+  .align-center :global(.row),
+  .align-center :global(.socials) {
+    justify-content: center;
+  }
+</style>

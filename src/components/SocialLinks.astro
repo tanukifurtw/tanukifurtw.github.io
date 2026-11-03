@@ -74,6 +74,10 @@ const links = Astro.props.links
     gap: 14px;
   }
   .list { grid-template-columns: 1fr; }
+  /* The section's Style → Columns sets a fixed count on larger screens. */
+  @media (min-width: 760px) {
+    :global(.has-cols) .cards { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  }
   .social-card {
     display: flex;
     align-items: center;

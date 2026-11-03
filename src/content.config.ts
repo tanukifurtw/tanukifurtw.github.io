@@ -98,14 +98,41 @@ const navItem = z.object({
   url: opt(z.string()),
 });
 
+/**
+ * Per-section look (the "Style" group on every section in Pages CMS). "auto" keeps the section type's own default,
+ * so older content and untouched sections look exactly as before. Every option is responsive: columns collapse on
+ * phones and widths never exceed the screen. Keep in sync with the `sectionStyle` component in .pages.yml.
+ */
+const choice = <const T extends readonly [string, ...string[]]>(values: T, fallback: T[number]) =>
+  // Selects can come back as numbers (2 saved unquoted) or blanks.
+  z.preprocess(
+    (v) => (v === undefined || v === null || v === '' ? undefined : String(v)),
+    z.enum(values).default(fallback as never),
+  );
+const sectionStyle = (image: ImageFunction) =>
+  z.preprocess(
+    (v) => v ?? {},
+    z.object({
+      width: choice(['auto', 'narrow', 'normal', 'wide', 'full'], 'auto'),
+      spacing: choice(['small', 'medium', 'large'], 'medium'),
+      background: choice(['none', 'card', 'accent', 'image'], 'none'),
+      backgroundImage: opt(image()),
+      align: choice(['auto', 'left', 'center'], 'auto'),
+      columns: choice(['auto', '2', '3', '4'], 'auto'),
+      imageShape: choice(['auto', 'square', 'landscape', 'portrait', 'original'], 'auto'),
+    }),
+  );
+
 /** Section blocks shared by the homepage and every page. Keep in sync with the `sections` component in .pages.yml. */
-const sections = (image: ImageFunction) =>
-  optList(
+const sections = (image: ImageFunction) => {
+  const style = sectionStyle(image);
+  return optList(
     z.discriminatedUnion('type', [
-      z.object({ type: z.literal('about'), hidden: flag, heading: opt(z.string()), headingEn: en }),
+      z.object({ type: z.literal('about'), hidden: flag, style, heading: opt(z.string()), headingEn: en }),
       z.object({
         type: z.literal('cards'),
         hidden: flag,
+        style,
         heading: opt(z.string()),
         headingEn: en,
         // grid: equal cards. feature: first card large. list: compact rows.
@@ -126,6 +153,7 @@ const sections = (image: ImageFunction) =>
       z.object({
         type: z.literal('featured'),
         hidden: flag,
+        style,
         heading: opt(z.string()),
         headingEn: en,
         limit: opt(z.coerce.number().int().min(1)),
@@ -133,6 +161,7 @@ const sections = (image: ImageFunction) =>
       z.object({
         type: z.literal('latest'),
         hidden: flag,
+        style,
         heading: opt(z.string()),
         headingEn: en,
         limit: opt(z.coerce.number().int().min(1)),
@@ -140,6 +169,7 @@ const sections = (image: ImageFunction) =>
       z.object({
         type: z.literal('text'),
         hidden: flag,
+        style,
         heading: opt(z.string()),
         headingEn: en,
         body: opt(z.string()),
@@ -149,6 +179,7 @@ const sections = (image: ImageFunction) =>
       z.object({
         type: z.literal('imageText'),
         hidden: flag,
+        style,
         heading: opt(z.string()),
         headingEn: en,
         image: opt(image()),
@@ -159,6 +190,7 @@ const sections = (image: ImageFunction) =>
       z.object({
         type: z.literal('accordion'),
         hidden: flag,
+        style,
         heading: opt(z.string()),
         headingEn: en,
         items: optList(z.object({ title: z.string(), titleEn: en, body: opt(z.string()), bodyEn: en })),
@@ -166,6 +198,7 @@ const sections = (image: ImageFunction) =>
       z.object({
         type: z.literal('gallery'),
         hidden: flag,
+        style,
         heading: opt(z.string()),
         headingEn: en,
         photos: optList(
@@ -177,19 +210,21 @@ const sections = (image: ImageFunction) =>
       z.object({
         type: z.literal('quote'),
         hidden: flag,
+        style,
         text: opt(z.string()),
         textEn: en,
         author: opt(z.string()),
         authorEn: en,
       }),
       z.object({
-        type: z.literal('links'), hidden: flag, heading: opt(z.string()),
+        type: z.literal('links'), hidden: flag, style, heading: opt(z.string()),
         headingEn: en,
         layout: z.preprocess(blank, z.enum(['buttons', 'cards', 'list']).default('buttons')),
       }),
-      z.object({ type: z.literal('divider'), hidden: flag, size: opt(z.enum(['small', 'large'])) }),
+      z.object({ type: z.literal('divider'), hidden: flag, style, size: opt(z.enum(['small', 'large'])) }),
     ]),
   );
+};
 
 const home = defineCollection({
   loader: glob({ pattern: 'home.md', base: './src/content/settings' }),

@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import SakeCard from './SakeCard.astro';
 import LinkCard from './LinkCard.astro';
 import SocialLinks from './SocialLinks.astro';
+import SectionFrame from './SectionFrame.astro';
 import { md, resolveLink, type PublishedSake, type ResolvedLink, type SakeArea } from '../lib/content';
 import { asLocale, DEFAULT_LOCALE, LOCALE_INFO, localePath, pick, uiFor } from '../lib/i18n';
 
@@ -40,7 +41,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
     switch (s.type) {
       case 'about':
         return (
-          <section class="section container narrow">
+          <SectionFrame style={s.style} width="narrow">
             {heading}
             {englishBio ? (
               <div class="prose" set:html={md(englishBio)} />
@@ -49,20 +50,20 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
                 <Bio />
               </div>
             )}
-          </section>
+          </SectionFrame>
         );
       case 'cards': {
         const list = links(s.items);
         if (list.length === 0) return null;
         return (
-          <section class="section container">
+          <SectionFrame style={s.style}>
             {heading}
             <div class:list={['cards', `cards-${s.layout}`, list.length === 1 && 'single']}>
               {list.map((link, i) => (
                 <LinkCard link={link} variant={s.layout === 'feature' && i === 0 ? 'feature' : s.layout === 'list' ? 'list' : 'grid'} />
               ))}
             </div>
-          </section>
+          </SectionFrame>
         );
       }
       case 'featured':
@@ -70,7 +71,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
         const list = (s.type === 'featured' ? featured : sake).slice(0, s.limit ?? 3);
         if (list.length === 0) return null;
         return (
-          <section class="section container">
+          <SectionFrame style={s.style}>
             <div class="row">
               {heading}
               <a href={localePath(locale, '/sake/')}>{ui.seeAll}</a>
@@ -80,16 +81,16 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
                 <SakeCard entry={entry} />
               ))}
             </div>
-          </section>
+          </SectionFrame>
         );
       }
       case 'text': {
         const body = t(s.body, s.bodyEn);
         return (
-          <section class:list={['section container narrow', s.align === 'center' && 'center']}>
+          <SectionFrame style={s.style} width="narrow" align={s.align ?? 'left'}>
             {heading}
             <div class="prose" lang={body.lang} set:html={md(body.text)} />
-          </section>
+          </SectionFrame>
         );
       }
       case 'imageText': {
@@ -97,26 +98,28 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
         // Without an image this is a plain text block, not a half-empty two-column layout.
         if (!s.image) {
           return (
-            <section class="section container narrow">
+            <SectionFrame style={s.style} width="narrow">
               {heading}
               <div class="prose" lang={body.lang} set:html={md(body.text)} />
-            </section>
+            </SectionFrame>
           );
         }
         return (
-          <section class:list={['section container image-text', s.imageSide === 'right' && 'reverse']}>
-            <Image src={s.image} alt={h.text ?? ''} width={720} />
-            <div>
-              {heading}
-              <div class="prose" lang={body.lang} set:html={md(body.text)} />
+          <SectionFrame style={s.style}>
+            <div class:list={['image-text', s.imageSide === 'right' && 'reverse']}>
+              <Image src={s.image} alt={h.text ?? ''} width={s.style.width === 'full' || s.style.width === 'wide' ? 1200 : 720} />
+              <div>
+                {heading}
+                <div class="prose" lang={body.lang} set:html={md(body.text)} />
+              </div>
             </div>
-          </section>
+          </SectionFrame>
         );
       }
       case 'accordion':
         if (s.items.length === 0) return null;
         return (
-          <section class="section container narrow">
+          <SectionFrame style={s.style} width="narrow">
             {heading}
             <div class="accordion">
               {s.items.map((item) => {
@@ -133,7 +136,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
                 );
               })}
             </div>
-          </section>
+          </SectionFrame>
         );
       case 'gallery': {
         const photos = [
@@ -142,7 +145,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
         ];
         if (photos.length === 0) return null;
         return (
-          <section class="section container">
+          <SectionFrame style={s.style}>
             {heading}
             <div class="gallery">
               {photos.map((p) => {
@@ -155,7 +158,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
                 );
               })}
             </div>
-          </section>
+          </SectionFrame>
         );
       }
       case 'quote': {
@@ -163,40 +166,35 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
         const author = t(s.author, s.authorEn);
         if (!text.text) return null;
         return (
-          <section class="section container narrow">
+          <SectionFrame style={s.style} width="narrow">
             <blockquote class="quote">
               <p lang={text.lang}>{text.text}</p>
               {author.text && <footer lang={author.lang}>— {author.text}</footer>}
             </blockquote>
-          </section>
+          </SectionFrame>
         );
       }
       case 'links':
         if (profile.data.socials.length === 0) return null;
         return (
-          <section class="section container narrow">
+          <SectionFrame style={s.style} width="narrow">
             {heading}
-            <SocialLinks links={profile.data.socials} layout={s.layout} />
-          </section>
+            <SocialLinks links={profile.data.socials} layout={s.layout} align={s.style.align === 'center' ? 'center' : 'left'} />
+          </SectionFrame>
         );
       case 'divider':
         return (
-          <div class:list={['container divider', s.size ?? 'small']}>
-            <hr />
-          </div>
+          <SectionFrame style={s.style}>
+            <div class:list={['divider', s.size ?? 'small']}>
+              <hr />
+            </div>
+          </SectionFrame>
         );
     }
   })
 }
 
 <style>
-  /* Reading width, but never wider than the page width the owner chose. */
-  .narrow {
-    max-width: calc(min(760px, var(--max)) + 2 * var(--gutter));
-  }
-  .center {
-    text-align: center;
-  }
   h2 {
     overflow-wrap: anywhere;
   }
@@ -230,6 +228,19 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
     grid-template-columns: 1fr;
     max-width: 760px;
   }
+  /* Style → Columns: a fixed column count on larger screens. Phones keep the layouts above. */
+  @media (min-width: 760px) {
+    :global(.has-cols) .cards-grid,
+    :global(.has-cols) .cards-feature,
+    :global(.has-cols) .card-grid,
+    :global(.has-cols) .gallery {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+    :global(.has-cols) .cards-list {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      max-width: none;
+    }
+  }
 
   .image-text {
     display: grid;
@@ -240,6 +251,8 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
   .image-text :global(img) {
     border-radius: var(--radius);
     width: 100%;
+    aspect-ratio: var(--shape, auto);
+    object-fit: cover;
   }
   .reverse > :first-child {
     order: 2;
@@ -303,7 +316,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
   }
   .gallery :global(img) {
     width: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: var(--shape, 1);
     object-fit: cover;
     border-radius: var(--radius);
   }
@@ -331,7 +344,7 @@ const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['ite
   .divider hr {
     border: 0;
     border-top: 1px solid var(--border);
-    margin-block: 16px;
+    margin-block: 0;
   }
   .divider.large hr {
     margin-block: calc(var(--space) / 2);

@@ -64,8 +64,9 @@ const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
   .link-card a:focus-visible {
     outline: none;
   }
+  /* --shape comes from the section's Style → Image shape. */
   .media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: var(--shape, 16 / 10);
     background: var(--accent-soft);
     overflow: hidden;
   }
@@ -121,7 +122,7 @@ const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
   }
 
   .feature .media {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--shape, 16 / 9);
   }
   .feature h3 {
     font-size: clamp(1.3rem, 2.4vw, 1.7rem);
@@ -132,7 +133,7 @@ const imageWidth = variant === 'feature' ? 960 : variant === 'list' ? 240 : 560;
   }
   .list .media {
     width: clamp(88px, 22vw, 150px);
-    aspect-ratio: 1;
+    aspect-ratio: var(--shape, 1);
     flex-shrink: 0;
   }
   .list.text-only {

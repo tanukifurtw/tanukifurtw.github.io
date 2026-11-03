@@ -31,6 +31,52 @@ components:
       label: "{title}"
       search: title
 
+  # The "Style" group on every section (sectionStyle in content.config.ts). "auto" keeps the section's usual look.
+  sectionStyle:
+    type: object
+    label: Style
+    description: Optional. Changes how this section looks; every choice also works on phones.
+    fields:
+      - name: width
+        label: Width
+        description: "auto: the usual width for this kind of section. narrow: reading width. normal: page width. wide: wider than the page. full: edge to edge."
+        type: select
+        options:
+          values: [auto, narrow, normal, wide, full]
+      - name: spacing
+        label: Space above and below
+        type: select
+        options:
+          values: [small, medium, large]
+      - name: background
+        label: Background
+        description: "card: the card color. accent: a light tint of the accent color. image: the photo below, faded so text stays readable."
+        type: select
+        options:
+          values: [none, card, accent, image]
+      - name: backgroundImage
+        label: Background photo
+        description: Used when Background is image.
+        type: image
+      - name: align
+        label: Alignment
+        description: "auto: the section's usual alignment."
+        type: select
+        options:
+          values: [auto, left, center]
+      - name: columns
+        label: Columns on larger screens
+        description: For cards, social link cards, galleries and sake lists. Phones always show one or two columns.
+        type: select
+        options:
+          values: [auto, "2", "3", "4"]
+      - name: imageShape
+        label: Image shape
+        description: "For cards, galleries and image-and-text. original: keep each photo's own shape."
+        type: select
+        options:
+          values: [auto, square, landscape, portrait, original]
+
   # Section blocks shared by the homepage and every page (the `sections` schema in content.config.ts).
   sections:
     type: block
@@ -46,12 +92,14 @@ components:
         label: About me (shows your bio)
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
       - name: cards
         label: Cards (links to your pages)
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - name: layout
@@ -81,6 +129,7 @@ components:
         label: Text
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
@@ -90,6 +139,7 @@ components:
         label: Image and text
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - { name: image, label: Image, type: image }
@@ -100,6 +150,7 @@ components:
         label: Accordion (expandable questions or notes)
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - name: items
@@ -119,6 +170,7 @@ components:
         label: Photo gallery
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - name: photos
@@ -138,6 +190,7 @@ components:
         label: Quote
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: text, label: Quote, type: text }
           - { name: textEn, label: Quote (English), type: text }
           - { name: author, label: Who said it, type: string }
@@ -146,6 +199,7 @@ components:
         label: Social links (buttons or cards)
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - name: layout
@@ -158,6 +212,7 @@ components:
         label: Featured sake
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - { name: limit, label: How many to show, type: number, options: { min: 1 } }
@@ -165,6 +220,7 @@ components:
         label: Latest sake
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: heading, label: Heading, type: string }
           - { name: headingEn, label: Heading (English), type: string }
           - { name: limit, label: How many to show, type: number, options: { min: 1 } }
@@ -172,6 +228,7 @@ components:
         label: Divider
         fields:
           - { name: hidden, component: hidden }
+          - { name: style, component: sectionStyle }
           - { name: size, label: Spacing, type: select, options: { values: [small, large] } }
 
 content:
