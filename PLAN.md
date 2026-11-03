@@ -9,6 +9,12 @@ A personal landing page for tanukifurtw: an introduction, social links and small
 
 Social links show real platform icons instead of letter badges: X, YouTube, Instagram, Twitch, Discord, Telegram and GitHub. They come from **Simple Icons** (`simple-icons` npm package, CC0) and are bundled at build time. Other websites get a globe. Nothing is fetched from the platforms, at build time or in visitors' browsers; favicon fetching was rejected for privacy and reliability.
 
+**Supported platforms (release 0.2.2):** X, Bluesky, Threads, Facebook, Instagram, YouTube, TikTok, Twitch, Discord, Telegram, LINE, 微博 Weibo, QQ, 微信 WeChat, bilibili, 小紅書, 知乎, 豆瓣, Plurk, pixiv, Mastodon, Reddit, Pinterest, Spotify, SoundCloud, Patreon, Ko-fi, Steam, Untappd, GitHub, Email (`mailto:` links, envelope icon) and Website (globe).
+
+- **Detection:** with Platform on "auto", the platform is recognized from the link's domain. More specific domains are checked first, so `weixin.qq.com` is WeChat rather than QQ. Mastodon has no single domain, so it is chosen by hand except for `mastodon.social`.
+- **Not available:** Simple Icons doesn't include LinkedIn, Douyin or Dcard. Use the globe or a custom icon for those.
+- **Colors:** brand colors, darkened where needed to reach 3:1 contrast on the white badge.
+
 Each social link in **Profile → Social links** also has an optional **Custom icon** upload, which replaces the platform icon (for a blog, shop or any site without a preset). It's resized to a 96 px WebP. Badge colors stay darker than some official brand colors so the icons stay visible on their white tiles.
 
 Verified locally: all seven platform icons, the globe and an uploaded custom icon, on both cards and buttons.
