@@ -1,7 +1,7 @@
 ---
 name: 雪之美人 純米吟釀 秋田酒小町 火入
 nameEn: Yuki no Bijin Junmai Ginjo Akitasakekomachi Hi-ire
-brewery: 秋田釀造
+brewery: 秋田釀造 Akita Shuzo
 type: Junmai Ginjo
 image: ../../assets/images/7918f905-288a-431b-a614-ede6742e3fdc1105c.jpeg
 rating: "4"
