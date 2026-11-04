@@ -1,8 +1,8 @@
 ---
 name: Tanuki's Cellar
 nameEn: Tanuki's Cellar
-tagline: 歡迎來到我的小角落
-taglineEn: Welcome to my corner of the internet
+tagline: 就只是一隻喜歡吃東西和喝清酒的狸貓
+taglineEn: A random tanuki who is a foodie and a sake lover.
 avatar: ../../assets/images/760d0ecd-39c3-4090-bf4e-d2f0c9bb313f1105c.jpeg
 cover: ../../assets/images/cover-placeholder.jpg
 socials:
