@@ -51,6 +51,8 @@ The site went live on 2026-11-04 from PR #1 (merge `e57bb85`); the deploy succee
 - **Color:** the theme accent, gold (`#a87a1a`, at least 3:1 against every theme background), or a custom hex color.
 - **Show the number:** whether "3.5" appears next to the symbols.
 
+**Custom symbol (release 0.2.4):** Symbol can also be `custom`, which uses an uploaded **Custom symbol** image as a stencil (CSS mask): the image's opaque areas take the rating color, and half ratings work as for the built-in symbols. Unfilled symbols show the same shape faintly (muted color at 35% opacity), because a stencil has no outline. The image is resized to a 96px WebP, keeping transparency. It must be a PNG or WebP on a transparent background; a photo or any image without transparency shows as a solid square. SVG uploads stay disabled, because an SVG opened directly can run scripts. "custom" without an uploaded image falls back to the star. Verified locally with a transparent silhouette at 3.5 in gold, and with the fallback.
+
 Ratings stay 1 to 5 in half steps. Filled parts use the rating color; the rest of the scale is drawn as outlines in the muted text color, so it stays visible on every theme. The screen-reader label ("Rated 3.5 out of 5") is unchanged. The symbols are inline SVG drawn for this site, not a font or an icon library.
 
 Verified locally: all five symbols at 3.5, with the accent, gold and custom colors and with the number hidden. The type check and build pass. A custom color's contrast is the owner's choice and isn't checked.

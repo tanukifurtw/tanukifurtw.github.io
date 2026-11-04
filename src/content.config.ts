@@ -302,7 +302,9 @@ const site = defineCollection({
       rating: z.preprocess(
         (v) => v ?? {},
         z.object({
-          icon: z.preprocess(blank, z.enum(['star', 'heart', 'circle', 'cup', 'flower']).default('star')),
+          icon: z.preprocess(blank, z.enum(['star', 'heart', 'circle', 'cup', 'flower', 'custom']).default('star')),
+          // Used when icon is "custom": a silhouette whose transparent areas shape the symbol (see Rating.astro).
+          customIcon: opt(image()),
           color: z.preprocess(blank, z.enum(['accent', 'gold', 'custom']).default('accent')),
           customColor: opt(hex),
           showNumber: z.preprocess(blank, z.boolean().default(true)),
