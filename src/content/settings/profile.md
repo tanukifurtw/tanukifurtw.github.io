@@ -3,7 +3,7 @@ name: Sake Tanuki
 nameEn: Sake Tanuki
 tagline: 歡迎來到我的小角落
 taglineEn: Welcome to my corner of the internet
-avatar: ../../assets/images/avatar-placeholder.jpg
+avatar: ../../assets/images/760d0ecd-39c3-4090-bf4e-d2f0c9bb313f1105c.jpeg
 cover: ../../assets/images/cover-placeholder.jpg
 socials:
   - platform: youtube
@@ -30,7 +30,6 @@ socials:
     description: 範例 — 請換成你的個人頁面
     descriptionEn: Sample — replace with your profile
     url: https://github.com/
-bioEn: Write a few lines about yourself here, in English. Leave this blank to
-  show the Chinese bio on the English site.
+bioEn: A random tanuki who is foodie and also a sake lover.
 ---
-在這裡寫幾句關於你自己的介紹：你是誰、喜歡什麼，以及大家能在這個網站上看到什麼。
+就只是一隻喜歡吃東西、喝清酒的狸貓
