@@ -7,9 +7,9 @@ avatar: ../../assets/images/760d0ecd-39c3-4090-bf4e-d2f0c9bb313f1105c.jpeg
 cover: ../../assets/images/cover-placeholder.jpg
 socials:
   - platform: youtube
-    description: 範例 — 請換成你的頻道
-    descriptionEn: Sample — replace with your channel
-    url: https://www.youtube.com/
+    label: 南北獸控一起串聯
+    url: https://www.youtube.com/@snfurrytw
+    icon: ../../assets/images/channels4profile.jpg
   - platform: instagram
     description: 範例 — 請換成你的個人頁面
     descriptionEn: Sample — replace with your profile
