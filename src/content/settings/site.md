@@ -4,11 +4,11 @@ titleEn: Tanuki's Cellar
 description: 我的個人小天地。
 descriptionEn: A personal homepage.
 nav:
-  - kind: page
-    page: src/content/pages/example.md
   - kind: sake
     label: 清酒
     labelEn: Sake
+  - kind: page
+    page: src/content/pages/example.md
 theme:
   preset: washi
   font: sans
