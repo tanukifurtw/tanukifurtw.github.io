@@ -4,6 +4,7 @@ nameEn: Yuki no Bijin Junmai Ginjo Akitasakekomachi Hi-ire
 brewery: 秋田釀造
 type: Junmai Ginjo
 image: ../../assets/images/7918f905-288a-431b-a614-ede6742e3fdc1105c.jpeg
+rating: "4"
 date: 2026-11-04
 intro: 很dry的一款清酒
 introEn: A very dry sake
