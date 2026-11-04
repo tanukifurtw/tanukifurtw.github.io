@@ -1,6 +1,6 @@
 ---
-name: Sake Tanuki
-nameEn: Sake Tanuki
+name: Tanuki's Cellar
+nameEn: Tanuki's Cellar
 tagline: 歡迎來到我的小角落
 taglineEn: Welcome to my corner of the internet
 avatar: ../../assets/images/760d0ecd-39c3-4090-bf4e-d2f0c9bb313f1105c.jpeg
@@ -30,6 +30,4 @@ socials:
     description: 範例 — 請換成你的個人頁面
     descriptionEn: Sample — replace with your profile
     url: https://github.com/
-bioEn: A random tanuki who is foodie and also a sake lover.
 ---
-就只是一隻喜歡吃東西、喝清酒的狸貓
