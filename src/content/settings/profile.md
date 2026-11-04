@@ -17,20 +17,6 @@ socials:
     descriptionEn: Check out our YouTube channel !
     url: https://www.youtube.com/@NTUwU2024
     icon: ../../assets/images/14f9ae4c-8ce1-46f6-ad59-407068b4b5b91105c.jpeg
-  - platform: x
-    description: 範例 — 請換成你的帳號
-    descriptionEn: Sample — replace with your account
-    url: https://x.com/
-  - platform: twitch
-    description: 範例 — 請換成你的頻道
-    descriptionEn: Sample — replace with your channel
-    url: https://www.twitch.tv/
-  - platform: discord
-    description: 範例 — 請換成你的伺服器邀請連結
-    descriptionEn: Sample — replace with your server invite
-    url: https://discord.com/
-  - platform: github
-    description: 範例 — 請換成你的個人頁面
-    descriptionEn: Sample — replace with your profile
-    url: https://github.com/
+  - platform: facebook
+    url: https://www.facebook.com/tanuki.fur/?locale=zh_TW
 ---
