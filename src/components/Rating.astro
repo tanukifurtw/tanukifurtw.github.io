@@ -1,6 +1,8 @@
 ---
 // A 1–5 rating in half steps, drawn with the symbol and color chosen in Site settings → Rating style.
 // Filled parts use the rating color; the rest are outlines in the muted text color, so the scale stays visible.
+// A custom symbol is an uploaded silhouette used as a stencil (CSS mask): its opaque areas take the rating color.
+import { getImage } from 'astro:assets';
 import { getSite } from '../lib/content';
 import { asLocale, uiFor } from '../lib/i18n';
 
@@ -11,7 +13,12 @@ interface Props {
 
 const { value, size = 'sm' } = Astro.props;
 const ui = uiFor(asLocale(Astro.currentLocale));
-const { icon, color, customColor, showNumber } = (await getSite()).data.rating;
+const rating = (await getSite()).data.rating;
+const { color, customColor, customIcon, showNumber } = rating;
+// "custom" without an uploaded symbol falls back to the star.
+const icon = rating.icon === 'custom' && !customIcon ? 'star' : rating.icon;
+const stencil =
+  icon === 'custom' && customIcon ? (await getImage({ src: customIcon, width: 96, format: 'webp' })).src : undefined;
 const clamped = Math.max(0, Math.min(5, value));
 // How much of each of the five symbols is filled: 1, 0.5 or 0.
 const fills = [0, 1, 2, 3, 4].map((i) => Math.max(0, Math.min(1, clamped - i)));
@@ -24,13 +31,18 @@ const colors = { accent: 'var(--accent)', gold: '#a87a1a', custom: customColor ?
   class:list={['rating', size]}
   role="img"
   aria-label={ui.rated.replace('{n}', String(value))}
-  style={`--rating-color:${colors[color]}`}
+  style={`--rating-color:${colors[color]}${stencil ? `;--stencil:url("${stencil}")` : ''}`}
 >
   <span class="symbols" aria-hidden="true">
     {
       fills.map((fill) => (
         <span class="symbol">
-          {[false, true].map((filled) => (
+          {[false, true].map((filled) => stencil ? (
+            <span
+              class:list={['stencil', filled ? 'filled' : 'empty']}
+              style={filled ? `clip-path: inset(0 ${(1 - fill) * 100}% 0 0)` : undefined}
+            />
+          ) : (
             <svg
               viewBox="0 0 24 24"
               class:list={[filled ? 'filled' : 'empty']}
@@ -97,6 +109,21 @@ const colors = { accent: 'var(--accent)', gold: '#a87a1a', custom: customColor ?
     stroke: var(--rating-color);
     stroke-width: 1.4;
     stroke-linejoin: round;
+  }
+  /* Custom symbol: the uploaded silhouette's opaque areas show the color underneath. A stencil has no outline, so
+     unfilled symbols are a faint version of the shape instead. */
+  .stencil {
+    position: absolute;
+    inset: 0;
+    -webkit-mask: var(--stencil) center / contain no-repeat;
+    mask: var(--stencil) center / contain no-repeat;
+  }
+  .stencil.filled {
+    background: var(--rating-color);
+  }
+  .stencil.empty {
+    background: var(--muted);
+    opacity: 0.35;
   }
   .num {
     font-size: 0.85em;

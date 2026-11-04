@@ -575,10 +575,14 @@ content:
         fields:
           - name: icon
             label: Symbol
-            description: "star, heart, circle, cup (a sake cup) or flower (a cherry blossom)."
+            description: "star, heart, circle, cup (a sake cup), flower (a cherry blossom), or custom to use your own symbol below."
             type: select
             options:
-              values: [star, heart, circle, cup, flower]
+              values: [star, heart, circle, cup, flower, custom]
+          - name: customIcon
+            label: Custom symbol
+            description: "Used when Symbol is custom. Upload a simple shape on a transparent background (PNG or WebP), such as a silhouette. Only its outline is used, colored in the rating color; a photo or a picture without transparency shows as a solid square."
+            type: image
           - name: color
             label: Color
             description: "accent: the theme's accent color. gold: warm gold. custom: the color below."
