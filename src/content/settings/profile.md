@@ -10,10 +10,13 @@ socials:
     label: 南北獸控一起串聯
     url: https://www.youtube.com/@snfurrytw
     icon: ../../assets/images/channels4profile.jpg
-  - platform: instagram
-    description: 範例 — 請換成你的個人頁面
-    descriptionEn: Sample — replace with your profile
-    url: https://www.instagram.com/
+  - platform: youtube
+    label: NTUwU
+    labelEn: Furries at NTU
+    description: 臺大獸文化社的YT頻道上線啦！
+    descriptionEn: Check out our YouTube channel !
+    url: https://www.youtube.com/@NTUwU2024
+    icon: ../../assets/images/14f9ae4c-8ce1-46f6-ad59-407068b4b5b91105c.jpeg
   - platform: x
     description: 範例 — 請換成你的帳號
     descriptionEn: Sample — replace with your account
