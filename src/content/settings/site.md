@@ -1,6 +1,6 @@
 ---
-title: Tanuki and Sake
-titleEn: Tanuki and Sake
+title: Tanuki's Cellar
+titleEn: Tanuki's Cellar
 description: 我的個人小天地。
 descriptionEn: A personal homepage.
 nav:
