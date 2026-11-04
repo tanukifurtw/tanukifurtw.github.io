@@ -1,8 +1,8 @@
 ---
 title: Tanuki's Cellar
 titleEn: Tanuki's Cellar
-description: 我的個人小天地。
-descriptionEn: A personal homepage.
+description: 一些清酒和美食
+descriptionEn: Sake and food
 nav:
   - kind: sake
     label: 清酒
@@ -18,7 +18,7 @@ theme:
 sakeTitle: 清酒
 sakeTitleEn: Sake
 sakeCover: ../../assets/images/example-bottle.jpg
-sakeIntro: 我喝過的每一款清酒，附上筆記與評分。
+sakeIntro: 很隨性的清酒紀錄
 sakeIntroEn: Every sake I've tasted, with notes and ratings.
 sakeView: grid
 rating:
