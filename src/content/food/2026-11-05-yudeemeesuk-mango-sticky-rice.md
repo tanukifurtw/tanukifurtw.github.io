@@ -5,6 +5,7 @@ place: 曼谷
 placeEn: Bangkok
 area: 泰國
 areaEn: Thailand
+mapUrl: https://maps.app.goo.gl/cWaf6RiPtrX6qYNd8
 category: 泰式
 image: ../../assets/images/a63f1345-77f5-46d8-a51d-0e7666a27e4f1105c.jpeg
 gallery:
