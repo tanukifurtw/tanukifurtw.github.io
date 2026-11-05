@@ -7,7 +7,9 @@ sections:
     hidden: false
     heading: 我喜歡的事物
     headingEn: Things I love
-    layout: feature
+    layout: grid
+    style:
+      columns: '2'
     items:
       - kind: sake
         title: 清酒
