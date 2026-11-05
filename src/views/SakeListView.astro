@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SakeCard from '../components/SakeCard.astro';
 import PageCover from '../components/PageCover.astro';
 import { getSake, getSite, SAKE_AREA_TRANSITION } from '../lib/content';
-import { asLocale, countLabel, pick, uiFor } from '../lib/i18n';
+import { asLocale, countLabel, pick, sakeTypeName, uiFor } from '../lib/i18n';
 
 const locale = asLocale(Astro.currentLocale);
 const ui = uiFor(locale);
@@ -12,7 +12,7 @@ const [site, sake] = await Promise.all([getSite(), getSake()]);
 const { sakeView, sakeCover } = site.data;
 const heading = pick(locale, site.data.sakeTitle ?? 'Sake', site.data.sakeTitleEn);
 const intro = pick(locale, site.data.sakeIntro, site.data.sakeIntroEn);
-const types = [...new Set(sake.map((s) => s.data.type).filter(Boolean))].sort();
+const types = [...new Set(sake.flatMap((s) => (s.data.type ? [s.data.type] : [])))].sort();
 ---
 
 <BaseLayout title={heading.text} description={intro.text} image={sakeCover}>
@@ -37,7 +37,7 @@ const types = [...new Set(sake.map((s) => s.data.type).filter(Boolean))].sort();
                 <select id="type">
                   <option value="">{ui.allTypes}</option>
                   {types.map((t) => (
-                    <option value={t}>{t}</option>
+                    <option value={t}>{sakeTypeName(locale, t)}</option>
                   ))}
                 </select>
               </label>
