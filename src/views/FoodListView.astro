@@ -16,6 +16,14 @@ const intro = pick(locale, site.data.foodIntro, site.data.foodIntroEn);
 const categories = [...new Set(food.flatMap((f) => (f.data.category ? [f.data.category] : [])))].sort(
   (a, b) => foodCategoryOrder.indexOf(a) - foodCategoryOrder.indexOf(b),
 );
+// Areas in use, in the current language (English twin when filled), one per distinct name. The option value is the
+// lower-cased name, which is exactly what each card carries in data-area.
+const areaMap = new Map<string, string>();
+for (const f of food) {
+  const text = pick(locale, f.data.area, f.data.areaEn).text?.trim();
+  if (text && !areaMap.has(text.toLowerCase())) areaMap.set(text.toLowerCase(), text);
+}
+const areas = [...areaMap].sort((a, b) => a[1].localeCompare(b[1], ui.locale));
 ---
 
 <BaseLayout title={heading.text} description={intro.text} image={foodCover}>
@@ -41,6 +49,17 @@ const categories = [...new Set(food.flatMap((f) => (f.data.category ? [f.data.ca
                   <option value="">{ui.allCategories}</option>
                   {categories.map((c) => (
                     <option value={c}>{foodCategoryName(locale, c)}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {areas.length > 1 && (
+              <label>
+                <span class="sr-only">{ui.area}</span>
+                <select id="area">
+                  <option value="">{ui.allAreas}</option>
+                  {areas.map(([value, label]) => (
+                    <option value={value}>{label}</option>
                   ))}
                 </select>
               </label>
@@ -81,6 +100,7 @@ const categories = [...new Set(food.flatMap((f) => (f.data.category ? [f.data.ca
 <script>
   const q = document.querySelector<HTMLInputElement>('#q');
   const category = document.querySelector<HTMLSelectElement>('#category');
+  const areaSelect = document.querySelector<HTMLSelectElement>('#area');
   const sort = document.querySelector<HTMLSelectElement>('#sort');
   const list = document.querySelector<HTMLElement>('#list');
   const cards = [...document.querySelectorAll<HTMLElement>('#list > article')];
@@ -97,12 +117,14 @@ const categories = [...new Set(food.flatMap((f) => (f.data.category ? [f.data.ca
   function apply() {
     const term = (q?.value ?? '').trim().toLowerCase();
     const selected = category?.value ?? '';
+    const selectedArea = areaSelect?.value ?? '';
     let shown = 0;
     for (const card of cards) {
       const { name = '', place = '', area = '', category: cardCategory = '' } = card.dataset;
       const match =
         (!term || name.includes(term) || place.includes(term) || area.includes(term)) &&
-        (!selected || cardCategory === selected);
+        (!selected || cardCategory === selected) &&
+        (!selectedArea || area === selectedArea);
       card.hidden = !match;
       if (match) shown++;
     }
@@ -113,6 +135,7 @@ const categories = [...new Set(food.flatMap((f) => (f.data.category ? [f.data.ca
 
   q?.addEventListener('input', apply);
   category?.addEventListener('change', apply);
+  areaSelect?.addEventListener('change', apply);
   sort?.addEventListener('change', apply);
 </script>
 
