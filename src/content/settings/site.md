@@ -8,7 +8,7 @@ nav:
     label: 清酒
     labelEn: Sake
   - kind: page
-    page: src/content/pages/example.md
+    page: src/content/pages/foodie.md
 theme:
   preset: washi
   font: sans
