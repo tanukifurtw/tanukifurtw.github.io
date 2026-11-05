@@ -1,6 +1,6 @@
 ---
 import { sakeUrl, transitionName, type PublishedSake } from '../lib/content';
-import { asLocale, pick } from '../lib/i18n';
+import { asLocale, pick, sakeTypeName } from '../lib/i18n';
 import { Image } from 'astro:assets';
 import Rating from './Rating.astro';
 
@@ -32,7 +32,7 @@ const href = sakeUrl(entry, locale);
     <Image src={image} alt="" width={view === 'list' ? 240 : 480} />
   </a>
   <div class="body">
-    {type && <p class="type">{type}</p>}
+    {type && <p class="type">{sakeTypeName(locale, type)}</p>}
     <h3 lang={name.lang}><a href={href}>{name.text}</a></h3>
     {brewery && <p class="muted brewery">{brewery}</p>}
     {rating !== undefined && <Rating value={rating} />}

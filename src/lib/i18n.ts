@@ -163,3 +163,25 @@ export const uiFor = (locale: Locale): Ui => strings[LOCALE_INFO[locale].strings
 /** "3 bottles" / "3 瓶" / "3 本". */
 export const countLabel = (ui: Ui, n: number) =>
   ui.bottle === 'bottle' ? `${n} ${n === 1 ? ui.bottle : ui.bottles}` : `${n} ${ui.bottle}`;
+
+// Chinese names for sake types. The saved value stays English, because the CMS, the type filter and the card data
+// all use it; only the text shown on Chinese pages changes. A type missing from this list (for example one added
+// later) is shown as saved, so nothing disappears.
+const SAKE_TYPE_ZH: Record<string, string> = {
+  Junmai: '純米酒',
+  'Junmai Ginjo': '純米吟釀',
+  'Junmai Daiginjo': '純米大吟釀',
+  Honjozo: '本釀造',
+  Ginjo: '吟釀',
+  Daiginjo: '大吟釀',
+  Futsushu: '普通酒',
+  Nigori: '濁酒',
+  Sparkling: '氣泡酒',
+  Koshu: '古酒',
+  Namazake: '生酒',
+  Other: '其他',
+};
+
+/** The name of a sake type to show on a page in this language: Chinese on Chinese pages, as saved elsewhere. */
+export const sakeTypeName = (locale: Locale, type: string) =>
+  (LOCALE_INFO[locale].strings === 'zh-Hant' ? SAKE_TYPE_ZH[type] : undefined) ?? type;
