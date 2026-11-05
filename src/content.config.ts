@@ -30,6 +30,7 @@ export const SAKE_TYPES = [
   'Nigori',
   'Sparkling',
   'Koshu',
+  'Namazake',
   'Other',
 ] as const;
 

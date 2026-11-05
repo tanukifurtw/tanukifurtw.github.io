@@ -404,7 +404,7 @@ content:
         label: Sake type
         type: select
         options:
-          values: [Junmai, Junmai Ginjo, Junmai Daiginjo, Honjozo, Ginjo, Daiginjo, Futsushu, Nigori, Sparkling, Koshu, Other]
+          values: [Junmai, Junmai Ginjo, Junmai Daiginjo, Honjozo, Ginjo, Daiginjo, Futsushu, Nigori, Sparkling, Koshu, Namazake, Other]
       - name: image
         label: Main photo
         description: Entries without a main photo stay hidden from the site, like drafts.
