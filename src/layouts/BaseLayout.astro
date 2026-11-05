@@ -73,7 +73,15 @@ const rootStyle = Object.entries({
 // Top menu: exactly the owner's list after Home (an empty list means Home only). Drafts and deleted pages drop out.
 const pages = await getPages();
 const menu = site.data.nav
-  .map((item) => resolveLink(item, pages, { title: site.data.sakeTitle, titleEn: site.data.sakeTitleEn }, locale))
+  .map((item) =>
+    resolveLink(
+      item,
+      pages,
+      { title: site.data.sakeTitle, titleEn: site.data.sakeTitleEn },
+      locale,
+      { title: site.data.foodTitle, titleEn: site.data.foodTitleEn },
+    ),
+  )
   .filter((l): l is ResolvedLink => !!l);
 
 // Cross-document page transitions. Browsers without support, and visitors who prefer less motion, navigate normally.

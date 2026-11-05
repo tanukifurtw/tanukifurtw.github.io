@@ -1,0 +1,125 @@
+---
+import { foodUrl, transitionName, type FoodEntry } from '../lib/content';
+import { asLocale, foodCategoryName, pick } from '../lib/i18n';
+import { Image } from 'astro:assets';
+import Rating from './Rating.astro';
+
+interface Props {
+  entry: FoodEntry;
+  view?: 'grid' | 'list';
+  /** Position in the default (newest first) order, used by the food page's sort. */
+  order?: number;
+}
+
+const { entry, view = 'grid', order } = Astro.props;
+const locale = asLocale(Astro.currentLocale);
+const { category, image, rating } = entry.data;
+const name = pick(locale, entry.data.name, entry.data.nameEn);
+const place = pick(locale, entry.data.place, entry.data.placeEn);
+const area = pick(locale, entry.data.area, entry.data.areaEn);
+const intro = pick(locale, entry.data.intro, entry.data.introEn);
+const href = foodUrl(entry, locale);
+---
+
+<article
+  class:list={['card', view]}
+  data-name={(name.text ?? '').toLowerCase()}
+  data-place={(place.text ?? '').toLowerCase()}
+  data-area={(area.text ?? '').toLowerCase()}
+  data-category={category ?? ''}
+  data-rating={rating}
+  data-order={order}
+  data-vt={transitionName('food', entry.id)}
+>
+  <a class="photo" href={href} tabindex="-1" aria-hidden="true">
+    {image && <Image src={image} alt="" width={view === 'list' ? 240 : 480} />}
+  </a>
+  <div class="body">
+    {category && <p class="type">{foodCategoryName(locale, category)}</p>}
+    <h3 lang={name.lang}><a href={href}>{name.text}</a></h3>
+    {
+      (place.text || area.text) && (
+        <p class="muted place">
+          {place.text && <span lang={place.lang}>{place.text}</span>}
+          {place.text && area.text && ' · '}
+          {area.text && <span lang={area.lang}>{area.text}</span>}
+        </p>
+      )
+    }
+    {rating !== undefined && <Rating value={rating} />}
+    {intro.text && <p class="intro" lang={intro.lang}>{intro.text}</p>}
+  </div>
+</article>
+
+<style>
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition:
+      border-color var(--dur-control),
+      transform var(--dur-control);
+  }
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(var(--lift));
+  }
+  .photo {
+    display: block;
+    aspect-ratio: var(--shape, 3 / 4);
+    background: var(--accent-soft);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .body {
+    padding: 14px 16px 18px;
+  }
+  h3 {
+    margin: 0 0 2px;
+    overflow-wrap: anywhere;
+  }
+  h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  /* Whole card is clickable via the title link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .type {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .place {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+  }
+  .intro {
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .list {
+    flex-direction: row;
+  }
+  .list .photo {
+    width: clamp(96px, 22vw, 160px);
+    flex-shrink: 0;
+  }
+  .list .body {
+    align-self: center;
+  }
+</style>

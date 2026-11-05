@@ -60,6 +60,24 @@ export async function getSake(): Promise<PublishedSake[]> {
 
 export const sakeUrl = (entry: SakeEntry, locale: Locale = DEFAULT_LOCALE) => localePath(locale, `/sake/${entry.id}/`);
 
+export type FoodEntry = CollectionEntry<'food'>;
+
+/**
+ * Published food entries for every page, listing and route. Same rules as sake: drafts excluded, blank dates fall back
+ * to the filename date, newest first, undated last, ties by id. Unlike sake, an entry without a main photo is shown.
+ */
+export async function getFood(): Promise<FoodEntry[]> {
+  const all = (await getCollection('food', (entry) => !entry.data.draft)).map((entry) => ({
+    ...entry,
+    data: { ...entry.data, date: entry.data.date ?? dateFromId(entry.id) },
+  }));
+  return all.sort(
+    (a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || a.id.localeCompare(b.id),
+  );
+}
+
+export const foodUrl = (entry: FoodEntry, locale: Locale = DEFAULT_LOCALE) => localePath(locale, `/food/${entry.id}/`);
+
 type PageEntry = CollectionEntry<'pages'>;
 
 /**
@@ -70,6 +88,7 @@ type PageEntry = CollectionEntry<'pages'>;
  */
 export const RESERVED_PAGE_NAMES = new Set([
   'sake',
+  'food',
   'index',
   '404',
   'pages',
@@ -116,15 +135,16 @@ export const pageUrl = (entry: PageEntry, locale: Locale = DEFAULT_LOCALE) => lo
 
 /** A CSS-safe view-transition name shared by a card's image and the page it opens. */
 export const SAKE_AREA_TRANSITION = 'vt-sake-area';
+export const FOOD_AREA_TRANSITION = 'vt-food-area';
 
-export const transitionName = (kind: 'page' | 'sake', id: string) =>
+export const transitionName = (kind: 'page' | 'sake' | 'food', id: string) =>
   `vt-${kind}-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
 /** The CMS stores a picked page as its file path (src/content/pages/travel.md); older content may hold just the id. */
 const pageId = (ref: string) => ref.replace(/\\/g, '/').split('/').pop()!.replace(/\.md$/, '');
 
 export interface LinkItem {
-  kind: 'page' | 'sake' | 'link';
+  kind: 'page' | 'sake' | 'food' | 'link';
   page?: string;
   url?: string;
   title?: string;
@@ -164,9 +184,23 @@ export function resolveLink(
   pages: PageEntry[],
   sakeArea: SakeArea = {},
   locale: Locale = DEFAULT_LOCALE,
+  foodArea: SakeArea = {},
 ): ResolvedLink | undefined {
   const own = pick(locale, item.title ?? item.label, item.titleEn ?? item.labelEn);
   const ownSummary = pick(locale, item.summary, item.summaryEn);
+  if (item.kind === 'food') {
+    // Same as the sake area: the card image falls back to the food page cover, and morphs into it when there is one.
+    const title = own.text ? own : pick(locale, foodArea.title, foodArea.titleEn);
+    return {
+      href: localePath(locale, '/food/'),
+      title: title.text ?? 'Food',
+      lang: title.lang ?? ownSummary.lang,
+      summary: ownSummary.text,
+      image: item.image ?? foodArea.cover,
+      external: false,
+      transition: foodArea.cover ? FOOD_AREA_TRANSITION : undefined,
+    };
+  }
   if (item.kind === 'sake') {
     // Like page cards: the card image falls back to the sake page cover, and morphs into it when the page has one.
     const title = own.text ? own : pick(locale, sakeArea.title, sakeArea.titleEn);

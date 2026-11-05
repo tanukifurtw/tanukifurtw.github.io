@@ -16,9 +16,10 @@ interface Props {
   sake: PublishedSake[];
   pages: CollectionEntry<'pages'>[];
   sakeArea?: SakeArea;
+  foodArea?: SakeArea;
 }
 
-const { profile, sake, pages, sakeArea } = Astro.props;
+const { profile, sake, pages, sakeArea, foodArea } = Astro.props;
 const sections = Astro.props.sections.filter((s) => !s.hidden);
 const { Content: Bio } = await render(profile);
 const locale = asLocale(Astro.currentLocale);
@@ -30,7 +31,7 @@ const fallbackLang = locale !== DEFAULT_LOCALE ? LOCALE_INFO[DEFAULT_LOCALE].lan
 const featured = sake.filter((s) => s.data.featured);
 
 const links = (items: Extract<Props['sections'][number], { type: 'cards' }>['items']) =>
-  items.map((i) => resolveLink(i, pages, sakeArea, locale)).filter((l): l is ResolvedLink => !!l);
+  items.map((i) => resolveLink(i, pages, sakeArea, locale, foodArea)).filter((l): l is ResolvedLink => !!l);
 ---
 
 {
