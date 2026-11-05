@@ -114,6 +114,21 @@ h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5em; text-wrap: balance; }
 :lang(ja) body { line-height: 1.8; }
 :lang(zh-Hant) h1, :lang(zh-Hant) h2, :lang(zh-Hant) h3,
 :lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { line-height: 1.4; }
+
+/* Line breaks in Chinese and Japanese. By default a line may break between any two characters, which splits words
+   (e.g. 我/們, 實/際). auto-phrase breaks between words and phrases instead (Chrome and Edge; other browsers ignore it
+   and keep the default). line-break: strict keeps closing punctuation off the start of a line, and text-wrap: pretty
+   avoids a last line with a single character. */
+:lang(zh-Hant) body,
+:lang(ja) body { word-break: auto-phrase; line-break: strict; }
+p, li, blockquote { text-wrap: pretty; }
+
+/* Reading width. "ch" is the width of the digit 0, about half a Chinese character, so 68ch holds only ~35 characters
+   of Chinese: lines end early and break awkwardly beside empty space. For Chinese and Japanese the width is set in em
+   (one em = one character) instead. */
+:root { --measure: 68ch; --measure-short: 60ch; }
+:lang(zh-Hant) body,
+:lang(ja) body { --measure: 46em; --measure-short: 40em; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); }
 h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
 h3 { font-size: 1.2rem; }
