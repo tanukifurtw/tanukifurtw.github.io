@@ -1,8 +1,8 @@
 ---
-name: Yudeemeesuk 芒果糯米飯
-nameEn: Yudeemeesuk Mango Sticky Rice
-place: 曼谷
-placeEn: Bangkok
+name: 芒果糯米飯
+nameEn: Mango Sticky Rice
+place: Yudeemeesuk Mango Sticky Rice Ari
+placeEn: Yudeemeesuk Mango Sticky Rice Ari
 area: 泰國
 areaEn: Thailand
 mapUrl: https://maps.app.goo.gl/cWaf6RiPtrX6qYNd8
