@@ -1,8 +1,9 @@
 ---
 import { foodUrl, transitionName, type FoodEntry } from '../lib/content';
-import { asLocale, foodCategoryName, pick } from '../lib/i18n';
+import { asLocale, foodCategoryName, pick, uiFor } from '../lib/i18n';
 import { Image } from 'astro:assets';
 import Rating from './Rating.astro';
+import { safeHref } from '../lib/url';
 
 interface Props {
   entry: FoodEntry;
@@ -19,6 +20,8 @@ const place = pick(locale, entry.data.place, entry.data.placeEn);
 const area = pick(locale, entry.data.area, entry.data.areaEn);
 const intro = pick(locale, entry.data.intro, entry.data.introEn);
 const href = foodUrl(entry, locale);
+const mapHref = safeHref(entry.data.mapUrl);
+const ui = uiFor(locale);
 ---
 
 <article
@@ -47,6 +50,13 @@ const href = foodUrl(entry, locale);
       )
     }
     {rating !== undefined && <Rating value={rating} />}
+    {
+      mapHref && (
+        <a class="map" href={mapHref} target="_blank" rel="noopener noreferrer">
+          📍 {ui.map}
+        </a>
+      )
+    }
     {intro.text && <p class="intro" lang={intro.lang}>{intro.text}</p>}
   </div>
 </article>
@@ -105,6 +115,14 @@ const href = foodUrl(entry, locale);
   .place {
     margin: 0 0 8px;
     font-size: 0.95rem;
+  }
+  /* Sits above the card-wide title link so it can be clicked on its own. */
+  .map {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 0.9rem;
   }
   .intro {
     margin: 10px 0 0;

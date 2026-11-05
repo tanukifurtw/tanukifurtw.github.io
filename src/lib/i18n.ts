@@ -93,6 +93,8 @@ const strings = {
     eaten: 'Tried',
     entry: 'entry',
     entries: 'entries',
+    openMap: 'Open in Google Maps ↗',
+    map: 'Map',
     locale: 'en-GB',
   },
   'zh-Hant': {
@@ -137,6 +139,8 @@ const strings = {
     eaten: '品嚐日期',
     entry: '筆',
     entries: '筆',
+    openMap: '在 Google 地圖開啟 ↗',
+    map: '地圖',
     locale: 'zh-Hant-TW',
   },
   ja: {
@@ -181,6 +185,8 @@ const strings = {
     eaten: '食べた日',
     entry: '件',
     entries: '件',
+    openMap: 'Google マップで開く ↗',
+    map: '地図',
     locale: 'ja-JP',
   },
 };
