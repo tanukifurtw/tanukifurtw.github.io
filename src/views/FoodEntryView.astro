@@ -7,6 +7,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Rating from '../components/Rating.astro';
 import { formatDate, md, transitionName, type FoodEntry } from '../lib/content';
+import { safeHref } from '../lib/url';
 import UntranslatedNotice from '../components/UntranslatedNotice.astro';
 import { asLocale, DEFAULT_LOCALE, foodCategoryName, localePath, pick, uiFor } from '../lib/i18n';
 import { foodStatus } from '../lib/translation';
@@ -26,6 +27,7 @@ const intro = pick(locale, entry.data.intro, entry.data.introEn);
 // The English review is front-matter Markdown; the original review is the entry body.
 const englishReview = locale !== DEFAULT_LOCALE ? entry.data.reviewEn?.trim() : undefined;
 const { Content } = await render(entry);
+const mapHref = safeHref(entry.data.mapUrl);
 
 const details = [
   [ui.place, place.text],
@@ -76,6 +78,13 @@ const photos = await Promise.all(
                 </>
               ))}
             </dl>
+          )
+        }
+        {
+          mapHref && (
+            <a class="map-link" href={mapHref} target="_blank" rel="noopener noreferrer">
+              {ui.openMap} <span class="sr-only">{ui.newTab}</span>
+            </a>
           )
         }
       </div>
@@ -163,6 +172,18 @@ const photos = await Promise.all(
   }
   dd {
     margin: 0;
+  }
+  .map-link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 18px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .map-link:hover {
+    background: var(--accent-soft);
   }
   .review {
     max-width: 68ch;

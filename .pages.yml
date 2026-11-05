@@ -495,6 +495,10 @@ content:
         label: Area (English)
         description: Leave blank until translated; English visitors then see the original.
         type: string
+      - name: mapUrl
+        label: Map link
+        description: Paste a Google Maps link (Share → Copy link). Shown as a "Open in Google Maps" button.
+        type: string
       - name: category
         label: Category
         type: select

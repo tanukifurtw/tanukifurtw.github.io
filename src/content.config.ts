@@ -76,6 +76,8 @@ const food = defineCollection({
       placeEn: en,
       area: opt(z.string()),
       areaEn: en,
+      // Google Maps (or any map) link. Checked with safeHref when shown, so a bad address is skipped, not a build error.
+      mapUrl: opt(z.string()),
       category: opt(z.enum(FOOD_CATEGORIES)),
       // Unlike sake, a main photo is optional: an entry without one is shown as a plain card.
       image: opt(image()),
