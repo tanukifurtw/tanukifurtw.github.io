@@ -15,7 +15,7 @@ sections:
         summary: 很隨性的清酒紀錄
         summaryEn: Every bottle I've tried, with notes and ratings.
       - kind: page
-        page: src/content/pages/Foodie.md
+        page: src/content/pages/foodie.md
         image: ../../assets/images/img4387.jpeg
   - type: links
     hidden: false
