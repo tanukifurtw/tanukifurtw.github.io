@@ -1,9 +1,15 @@
 ---
-name: 芒果糯米飯
-nameEn: Mango Sticky Rice
-place: Yudeemeesuk
+name: Yudeemeesuk 芒果糯米飯
+nameEn: Yudeemeesuk Mango Sticky Rice
+place: 曼谷
+placeEn: Bangkok
 area: 泰國
 areaEn: Thailand
+category: 泰式
+image: ../../assets/images/a63f1345-77f5-46d8-a51d-0e7666a27e4f1105c.jpeg
+gallery:
+  - ../../assets/images/dc86a848-1a57-4268-8063-4336fda326231105c.jpeg
+rating: "4"
 date: 2026-11-05
 draft: false
 ---
