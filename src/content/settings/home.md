@@ -14,6 +14,7 @@ sections:
         titleEn: Sake
         summary: 很隨性的清酒紀錄
         summaryEn: Every bottle I've tried, with notes and ratings.
+        image: ../../assets/images/img6244.jpeg
       - kind: page
         page: src/content/pages/foodie.md
         image: ../../assets/images/img4387.jpeg
