@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro';
+import FoodEntryView from '../../views/FoodEntryView.astro';
+import { getFood } from '../../lib/content';
+
+// Only published entries get a page, so a food entry switched to draft loses its URL on the next deploy.
+export const getStaticPaths = (async () => {
+  const food = await getFood();
+  return food.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+---
+
+<FoodEntryView entry={Astro.props.entry} />

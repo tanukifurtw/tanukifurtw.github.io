@@ -14,13 +14,13 @@ components:
     label: Hide this section
     description: Keeps the section here but leaves it off the site until you untick this.
 
-  # One link: to one of your pages, to the sake area, or to any web address.
+  # One link: to one of your pages, to the sake area, to the food area, or to any web address.
   linkKind:
     type: select
     label: Links to
-    description: "page: one of your pages. sake: your sake journal. link: any web address."
+    description: "page: one of your pages. sake: your sake journal. food: your food list. link: any web address."
     options:
-      values: [page, sake, link]
+      values: [page, sake, food, link]
   pagePicker:
     type: reference
     label: Page
@@ -270,11 +270,11 @@ content:
     fields:
       - name: title
         label: Title
-        description: "When you create a page, its address is made from the filename, e.g. /about/ or /gallery/, and can't be changed later. These names belong to the site and can't be used as a page title or filename: sake, index, 404, pages, en, zh, zh-tw, ja, favicon, robots."
+        description: "When you create a page, its address is made from the filename, e.g. /about/ or /gallery/, and can't be changed later. These names belong to the site and can't be used as a page title or filename: sake, food, index, 404, pages, en, zh, zh-tw, ja, favicon, robots."
         type: string
         required: true
         pattern:
-          regex: "^(?!\\s*(?:[Ss][Aa][Kk][Ee]|[Ii][Nn][Dd][Ee][Xx]|404|[Pp][Aa][Gg][Ee][Ss]|_[Aa][Ss][Tt][Rr][Oo]|[Ff][Aa][Vv][Ii][Cc][Oo][Nn]|[Rr][Oo][Bb][Oo][Tt][Ss]|[Zz][Hh]-[Tt][Ww]|[Zz][Hh]|[Ee][Nn]|[Jj][Aa])\\s*$)[\\s\\S]+$"
+          regex: "^(?!\\s*(?:[Ss][Aa][Kk][Ee]|[Ff][Oo][Oo][Dd]|[Ii][Nn][Dd][Ee][Xx]|404|[Pp][Aa][Gg][Ee][Ss]|_[Aa][Ss][Tt][Rr][Oo]|[Ff][Aa][Vv][Ii][Cc][Oo][Nn]|[Rr][Oo][Bb][Oo][Tt][Ss]|[Zz][Hh]-[Tt][Ww]|[Zz][Hh]|[Ee][Nn]|[Jj][Aa])\\s*$)[\\s\\S]+$"
           message: "This title would become an address the site already uses (like /sake/ or /en/). Add a word, for example Sake notes."
       - name: titleEn
         label: Title (English)
@@ -452,6 +452,97 @@ content:
           format: markdown
           media: false
 
+  - name: food
+    label: Food
+    type: collection
+    path: src/content/food
+    format: yaml-frontmatter
+    filename:
+      template: "{year}-{month}-{day}-{primary}.md"
+      # Shown only when creating. It becomes the page address, so type English letters, numbers and hyphens
+      # (for example mango-sticky-rice) rather than a Chinese name.
+      field: create
+    view:
+      primary: name
+      fields: [name, place, area, category, rating, date, draft]
+      sort: [date, name, rating]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: name
+        label: Name
+        description: The dish or item, for example a mango sticky rice.
+        type: string
+        required: true
+      - name: nameEn
+        label: Name (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: place
+        label: Place
+        description: The restaurant, shop or stall.
+        type: string
+      - name: placeEn
+        label: Place (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: area
+        label: Area
+        description: Where it is, for example a country, city or neighbourhood.
+        type: string
+      - name: areaEn
+        label: Area (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: category
+        label: Category
+        type: select
+        options:
+          values: [日式, 泰式, 韓式, 中式, 西式, 小吃, 甜點, 飲品, 其他]
+      - name: image
+        label: Main photo
+        description: Optional. Entries without a photo show a plain card.
+        type: image
+      - name: gallery
+        label: More photos
+        type: image
+        options:
+          multiple: true
+      - name: rating
+        label: Rating
+        type: select
+        options:
+          values: ["1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5", "5"]
+      - name: date
+        label: Date tried
+        description: Leave blank to use the date the entry was created.
+        type: date
+      - name: intro
+        label: One-line intro
+        description: Shown on the food card.
+        type: string
+      - name: introEn
+        label: One-line intro (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: draft
+        label: Draft (hide from site)
+        description: Tick while you are still writing. Drafts are saved but not shown on the site.
+        type: boolean
+      - name: body
+        label: Personal review
+        type: rich-text
+        options:
+          format: markdown
+      - name: reviewEn
+        label: Personal review (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: rich-text
+        options:
+          format: markdown
+          media: false
+
   - name: site
     label: Site settings and colors
     type: file
@@ -565,6 +656,29 @@ content:
         type: text
       - name: sakeView
         label: Sake page layout
+        type: select
+        options:
+          values: [grid, list]
+      - name: foodTitle
+        label: Food page heading
+        type: string
+      - name: foodTitleEn
+        label: Food page heading (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: string
+      - name: foodCover
+        label: Food page cover photo
+        description: Shown at the top of the food page and on Food cards that have no image of their own.
+        type: image
+      - name: foodIntro
+        label: Food page intro
+        type: text
+      - name: foodIntroEn
+        label: Food page intro (English)
+        description: Leave blank until translated; English visitors then see the original.
+        type: text
+      - name: foodView
+        label: Food page layout
         type: select
         options:
           values: [grid, list]

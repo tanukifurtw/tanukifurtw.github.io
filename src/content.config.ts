@@ -61,6 +61,38 @@ const sake = defineCollection({
   // failing the build, which would also block every other change the owner saves.
 });
 
+// Food categories: the value saved in each entry, shown as-is on Chinese pages. English pages use the names in
+// FOOD_CATEGORY_EN (lib/i18n.ts). Keep in sync with the Category select in .pages.yml and with FOOD_CATEGORY_EN.
+export const FOOD_CATEGORIES = ['日式', '泰式', '韓式', '中式', '西式', '小吃', '甜點', '飲品', '其他'] as const;
+
+const food = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/food' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      nameEn: en,
+      // The shop, restaurant or stall, and where it is (country, city or neighbourhood).
+      place: opt(z.string()),
+      placeEn: en,
+      area: opt(z.string()),
+      areaEn: en,
+      category: opt(z.enum(FOOD_CATEGORIES)),
+      // Unlike sake, a main photo is optional: an entry without one is shown as a plain card.
+      image: opt(image()),
+      gallery: optList(image()),
+      // The CMS offers 1–5 in half steps as a select (saved as strings); anything else rounds to a half.
+      rating: opt(z.coerce.number().min(1).max(5).transform((v) => Math.round(v * 2) / 2)),
+      // Blank dates fall back to the filename's yyyy-mm-dd prefix (see lib/content.ts).
+      date: opt(z.coerce.date()),
+      intro: opt(z.string()),
+      introEn: en,
+      // English review (Markdown). The original review is the entry body.
+      reviewEn: en,
+      // Drafts are kept in the CMS but left off the site.
+      draft: flag,
+    }),
+});
+
 const socialLink = (image: ImageFunction) =>
   z.object({
     platform: z.preprocess(blank, z.enum(SOCIAL_PLATFORMS).default('auto')),
@@ -92,7 +124,7 @@ const profile = defineCollection({
 const align = opt(z.enum(['left', 'center']));
 
 // A link to one of the owner's pages (stored by the CMS as its file path), the sake area, or any URL.
-const linkKind = z.preprocess(blank, z.enum(['page', 'sake', 'link']).default('page'));
+const linkKind = z.preprocess(blank, z.enum(['page', 'sake', 'food', 'link']).default('page'));
 
 const navItem = z.object({
   kind: linkKind,
@@ -299,6 +331,13 @@ const site = defineCollection({
         }),
       ),
       sakeView: z.preprocess(blank, z.enum(['grid', 'list']).default('grid')),
+      // The food list page (/food/), set up like the sake page above.
+      foodTitle: opt(z.string()),
+      foodTitleEn: en,
+      foodCover: opt(image()),
+      foodIntro: opt(z.string()),
+      foodIntroEn: en,
+      foodView: z.preprocess(blank, z.enum(['grid', 'list']).default('grid')),
       // How ratings look everywhere (cards and reviews). The scale stays 1–5 in half steps.
       rating: z.preprocess(
         (v) => v ?? {},
@@ -314,4 +353,4 @@ const site = defineCollection({
     }),
 });
 
-export const collections = { sake, profile, home, pages, site };
+export const collections = { sake, food, profile, home, pages, site };

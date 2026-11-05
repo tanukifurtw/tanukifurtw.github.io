@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import FoodEntryView from '../../../views/FoodEntryView.astro';
+import { getFood } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const food = await getFood();
+  return food.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+---
+
+<FoodEntryView entry={Astro.props.entry} />

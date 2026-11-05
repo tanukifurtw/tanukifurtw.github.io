@@ -7,8 +7,9 @@ nav:
   - kind: sake
     label: 清酒
     labelEn: Sake
-  - kind: page
-    page: src/content/pages/foodie.md
+  - kind: food
+    label: 美食
+    labelEn: Food
 theme:
   preset: washi
   font: sans
@@ -21,6 +22,11 @@ sakeCover: ../../assets/images/example-bottle.jpg
 sakeIntro: 很隨性的清酒紀錄
 sakeIntroEn: Every sake I've tasted, with notes and ratings.
 sakeView: grid
+foodTitle: 好吃東西清單
+foodTitleEn: Foodie List
+foodIntro: 好吃東西的紀錄與推薦
+foodIntroEn: Places and dishes I'd recommend.
+foodView: grid
 rating:
   icon: star
   color: accent

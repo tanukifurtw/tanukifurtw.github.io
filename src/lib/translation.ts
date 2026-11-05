@@ -50,6 +50,9 @@ export const pageStatus = (page: CollectionEntry<'pages'>) =>
 export const sakeStatus = (entry: CollectionEntry<'sake'>) =>
   statusOf([[entry.data.intro, entry.data.introEn], [entry.body, entry.data.reviewEn]]);
 
+export const foodStatus = (entry: CollectionEntry<'food'>) =>
+  statusOf([[entry.data.intro, entry.data.introEn], [entry.body, entry.data.reviewEn]]);
+
 export const homeStatus = (home: CollectionEntry<'home'>, profile: CollectionEntry<'profile'>) =>
   statusOf([
     [profile.data.tagline, profile.data.taglineEn],
