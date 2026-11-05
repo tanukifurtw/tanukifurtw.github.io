@@ -11,7 +11,7 @@ image: ../../assets/images/a63f1345-77f5-46d8-a51d-0e7666a27e4f1105c.jpeg
 gallery:
   - ../../assets/images/dc86a848-1a57-4268-8063-4336fda326231105c.jpeg
 rating: "4"
-date: 2026-11-05
+date: 2026-03-22
 draft: false
 ---
 泰國的芒果糯米飯真的是只要有去，就一定會吃爆的品項。綠色的是班蘭葉糯米飯，有一個淡淡的特別香味。顏色比較深的芒果比較甜，不過兩種芒果都很香
