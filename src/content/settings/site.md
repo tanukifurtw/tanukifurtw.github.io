@@ -18,7 +18,6 @@ theme:
   motion: subtle
 sakeTitle: 清酒
 sakeTitleEn: Sake
-sakeCover: ../../assets/images/example-bottle.jpg
 sakeIntro: 很隨性的清酒紀錄
 sakeIntroEn: Every sake I've tasted, with notes and ratings.
 sakeView: grid
