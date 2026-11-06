@@ -105,6 +105,11 @@ main { flex: 1; }
 
 img { max-width: 100%; height: auto; display: block; }
 
+/* Anything with the hidden attribute stays hidden, even if a component gives it display:flex or grid. This must be
+   global: a [hidden] rule inside a component's <style> only reaches that component's own elements, so the list
+   filters on /sake/ and /food/ could hide a card (the count changed) while it stayed on screen. */
+[hidden] { display: none !important; }
+
 a { color: var(--accent); text-underline-offset: 0.2em; }
 
 h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5em; text-wrap: balance; }
