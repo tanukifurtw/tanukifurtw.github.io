@@ -489,11 +489,11 @@ content:
         type: string
       - name: area
         label: Area
-        description: Where it is, for example a country, city or neighbourhood.
+        description: 'Where it is. For levels, go from broad to narrow with commas, e.g. "台北, 公館": the filter then shows 公館 under 台北, and picking 台北 includes it. Spell each place the same way every time.'
         type: string
       - name: areaEn
         label: Area (English)
-        description: Leave blank until translated; English visitors then see the original.
+        description: 'Same levels and commas as Area, e.g. "Taipei, Gongguan". Leave blank until translated; English visitors then see the original.'
         type: string
       - name: mapUrl
         label: Map link

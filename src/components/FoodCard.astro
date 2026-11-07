@@ -4,6 +4,7 @@ import { asLocale, foodCategoryName, pick, uiFor } from '../lib/i18n';
 import { Image } from 'astro:assets';
 import Rating from './Rating.astro';
 import { safeHref } from '../lib/url';
+import { areaKeys, areaParts } from '../lib/area';
 
 interface Props {
   entry: FoodEntry;
@@ -17,7 +18,10 @@ const locale = asLocale(Astro.currentLocale);
 const { category, image, rating } = entry.data;
 const name = pick(locale, entry.data.name, entry.data.nameEn);
 const place = pick(locale, entry.data.place, entry.data.placeEn);
-const area = pick(locale, entry.data.area, entry.data.areaEn);
+const areaPick = pick(locale, entry.data.area, entry.data.areaEn);
+const parts = areaParts(areaPick.text);
+// "台北, 公館" is shown as "台北 / 公館".
+const area = { text: parts.join(' / ') || undefined, lang: areaPick.lang };
 const intro = pick(locale, entry.data.intro, entry.data.introEn);
 const href = foodUrl(entry, locale);
 const mapHref = safeHref(entry.data.mapUrl);
@@ -28,7 +32,8 @@ const ui = uiFor(locale);
   class:list={['card', view]}
   data-name={(name.text ?? '').toLowerCase()}
   data-place={(place.text ?? '').toLowerCase()}
-  data-area={(area.text ?? '').trim().toLowerCase()}
+  data-area={(area.text ?? '').toLowerCase()}
+  data-areas={areaKeys(parts).join('|')}
   data-category={category ?? ''}
   data-rating={rating}
   data-order={order}
