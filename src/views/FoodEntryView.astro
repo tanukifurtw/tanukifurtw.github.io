@@ -8,6 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Rating from '../components/Rating.astro';
 import { formatDate, md, transitionName, type FoodEntry } from '../lib/content';
 import { safeHref } from '../lib/url';
+import { areaParts } from '../lib/area';
 import UntranslatedNotice from '../components/UntranslatedNotice.astro';
 import { asLocale, DEFAULT_LOCALE, foodCategoryName, localePath, pick, uiFor } from '../lib/i18n';
 import { foodStatus } from '../lib/translation';
@@ -31,7 +32,7 @@ const mapHref = safeHref(entry.data.mapUrl);
 
 const details = [
   [ui.place, place.text],
-  [ui.area, area.text],
+  [ui.area, areaParts(area.text).join(' / ')],
   [ui.category, category && foodCategoryName(locale, category)],
   [ui.eaten, date && formatDate(date, ui.locale)],
 ].filter((d): d is [string, string] => Boolean(d[1]));
