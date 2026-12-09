@@ -1,7 +1,7 @@
 ---
 name: 雙主菜便當（每日更換主菜配料）
 place: 1212小食堂
-area: 台北, 公館
+area: 台北, 118巷
 mapUrl: https://maps.app.goo.gl/4HkzizeptEHkUpCL8
 category: 中式
 image: ../../assets/images/img-8788.jpg
