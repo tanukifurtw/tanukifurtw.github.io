@@ -8,7 +8,7 @@ image: ../../assets/images/img-8853.jpg
 gallery:
   - ../../assets/images/img-8856.jpg
 rating: "4"
-date: 2026-12-09
+date: 2026-11-28
 intro: 適合大家一起聚餐的羊肉爐
 draft: false
 ---
