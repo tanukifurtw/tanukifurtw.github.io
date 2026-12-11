@@ -1,6 +1,7 @@
 ---
 name: 番茄鮮魚煲、冷泉油雞、紅燒虎掌
 place: 晉江茶堂
+area: 台北, 古亭
 mapUrl: https://maps.app.goo.gl/MsDjNpGJDwmsai6N8
 category: 中式
 image: ../../assets/images/img-8410.jpg
